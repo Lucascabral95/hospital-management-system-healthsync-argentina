@@ -1,5 +1,5 @@
 <section class="flex flex-col">
-  <div class="w-full flex justify-center items center mt-3 sm:my-1">
+  <div class="w-full flex justify-center items-center mt-3 sm:my-1">
     <button
       class="btn btn-primary btn-sm sm:btn-md"
       (click)="openModalCreate.set(true)"
@@ -11,22 +11,7 @@
     class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mt-4"
   >
     <label class="input w-full sm:w-auto">
-      <svg
-        class="h-[1em] opacity-50"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-      >
-        <g
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          stroke-width="2.5"
-          fill="none"
-          stroke="currentColor"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </g>
-      </svg>
+      <i class="fa-solid fa-magnifying-glass text-muted"></i>
       <input
         type="search"
         class="grow"
@@ -34,12 +19,10 @@
         #txt
         (input)="searchInput.emit(txt.value)"
       />
-      <kbd class="kbd kbd-sm hidden sm:inline">⌘</kbd>
-      <kbd class="kbd kbd-sm hidden sm:inline">K</kbd>
     </label>
     <div class="hs-dropdown relative inline-flex w-full sm:w-auto">
       <select
-        class="select select-primary w-full sm:w-auto"
+        class="select w-full sm:w-auto"
         (change)="onChange($event)"
       >
         <option disabled selected>Todos</option>
@@ -50,12 +33,10 @@
     </div>
   </div>
 
-  <div
-    class="mt-4 overflow-x-auto rounded-box border border-base-content/5 bg-base-100 hidden sm:block"
-  >
+  <div class="mt-4 overflow-x-auto rounded-box border border-line bg-base-100 hidden sm:block">
     <table class="table">
       <thead>
-        <tr>
+        <tr class="text-xs font-sans text-muted">
           @for (column of columsDoctors() ?? []; track $index) {
           <th>{{ column }}</th>
           }
@@ -63,37 +44,35 @@
       </thead>
       <tbody>
         @for (patient of doctors() ?? []; track $index) {
-        <tr>
+        <tr class="hover:bg-neutral-soft">
           <th>
             <a
               [routerLink]="['/doctors/detail']"
               [queryParams]="{ id: patient.id }"
-              class="w-fit cursor-pointer hover:text-primary hover:underline"
+              class="flex items-center gap-3 w-fit cursor-pointer hover:text-primary"
             >
-              {{ patient.full_name }}
+              <ui-avatar [initials]="getInitials(patient.full_name)" variant="doctor" size="sm" />
+              <span class="font-sans font-medium">{{ patient.full_name }}</span>
             </a>
           </th>
-          <td>{{ patient.role }}</td>
+          <td class="font-sans text-base-content">{{ patient.role }}</td>
           <td>
-            <div
-              class="badge badge-sm"
-              [class.badge-success]="patient.is_active"
-              [class.badge-error]="!patient.is_active"
-            >
-              {{ patient.is_active ? "Activo" : "Inactivo" }}
-            </div>
+            <ui-status-badge
+              [status]="patient.is_active ? 'completed' : 'danger'"
+              [label]="patient.is_active ? 'Activo' : 'Inactivo'"
+            />
           </td>
           @if (patient.role === 'DOCTOR') {
           <!-- --- -->
           @if ( patient.Doctor[0]?.specialty ) {
-          <td [class.text-red-500]="!patient.Doctor[0]?.specialty">
+          <td [class.text-error]="!patient.Doctor[0]?.specialty">
             {{ patient.Doctor[0]?.specialty }}
           </td>
 
           }
           <!-- --- -->
           @else {
-          <td [class.text-red-500]="!patient.Doctor[0]?.specialty">
+          <td [class.text-error]="!patient.Doctor[0]?.specialty">
             <button
               (click)="
                 openModalCreateProfileDoctor.set(true);
@@ -108,28 +87,26 @@
           } }
           <!-- --- -->
           @else {
-          <td [class.text-red-500]="!patient.Doctor[0]?.specialty">
+          <td [class.text-error]="!patient.Doctor[0]?.specialty">
             Sin especialidad
           </td>
           } @if (patient.role === 'DOCTOR') {
-          <td [class.text-red-500]="!patient.Doctor[0]?.licenceNumber">
+          <td [class.text-error]="!patient.Doctor[0]?.licenceNumber" class="font-mono text-sm">
             {{ patient.Doctor[0]?.licenceNumber ?? "Sin licencia" }}
           </td>
           } @else {
-          <td [class.text-red-500]="!patient.Doctor[0]?.licenceNumber">
+          <td [class.text-error]="!patient.Doctor[0]?.licenceNumber">
             Sin licencia
           </td>
           }
-          <td class="flex items-center">
-            <div class="flex space-x-2 items-center">
-              <button
-                class="btn btn-xs btn-circle bg-gradient-to-br from-[#00ff99] to-[#006666] border-none shadow-md hover:scale-110 transition-transform duration-150 flex items-center justify-center"
-                title="Editar"
-                (click)="openModalPatch(patient.id)"
-              >
-                <i class="fa-solid fa-pen text-black text-xs"></i>
-              </button>
-            </div>
+          <td>
+            <button
+              class="btn btn-xs btn-circle btn-ghost text-primary"
+              title="Editar"
+              (click)="openModalPatch(patient.id)"
+            >
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
           </td>
         </tr>
         }
@@ -137,57 +114,53 @@
     </table>
   </div>
 
-  <div class="mt-4 sm:hidden space-y-4">
+  <div class="mt-4 sm:hidden space-y-3">
     @for (patient of doctors() ?? []; track $index) {
-    <div class="card bg-base-100 shadow-sm border border-base-content/5">
-      <div class="card-body p-4">
-        <div class="flex justify-between items-start">
-          <a
-            [routerLink]="['/doctors/detail']"
-            [queryParams]="{ id: patient.id }"
-            class="card-title text-base hover:text-primary hover:underline"
-          >
-            {{ patient.full_name }}
-          </a>
-          <div
-            class="badge badge-sm"
-            [class.badge-success]="patient.is_active"
-            [class.badge-error]="!patient.is_active"
-          >
-            {{ patient.is_active ? "Activo" : "Inactivo" }}
-          </div>
+    <div class="bg-base-100 border border-line rounded-box p-4">
+      <div class="flex justify-between items-start gap-2">
+        <a
+          [routerLink]="['/doctors/detail']"
+          [queryParams]="{ id: patient.id }"
+          class="flex items-center gap-3 hover:text-primary"
+        >
+          <ui-avatar [initials]="getInitials(patient.full_name)" variant="doctor" size="sm" />
+          <span class="font-sans font-medium text-base-content">{{ patient.full_name }}</span>
+        </a>
+        <ui-status-badge
+          [status]="patient.is_active ? 'completed' : 'danger'"
+          [label]="patient.is_active ? 'Activo' : 'Inactivo'"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-3 text-sm">
+        <div class="flex flex-col">
+          <span class="font-sans text-xs text-muted">Rol</span>
+          <span class="text-base-content">{{ patient.role }}</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
-          <div class="flex flex-col">
-            <span class="font-semibold text-xs opacity-70">Rol</span>
-            <span>{{ patient.role }}</span>
-          </div>
-
-          <div class="flex flex-col">
-            <span class="font-semibold text-xs opacity-70">Especialidad</span>
-            <span [class.text-red-500]="!patient.Doctor[0]?.specialty">
-              {{ patient.Doctor[0]?.specialty ?? "Completar perfil" }}
-            </span>
-          </div>
-
-          <div class="flex flex-col">
-            <span class="font-semibold text-xs opacity-70">Licencia</span>
-            <span [class.text-red-500]="!patient.Doctor[0]?.licenceNumber">
-              {{ patient.Doctor[0]?.licenceNumber ?? "Sin licencia" }}
-            </span>
-          </div>
+        <div class="flex flex-col">
+          <span class="font-sans text-xs text-muted">Especialidad</span>
+          <span [class.text-error]="!patient.Doctor[0]?.specialty" class="text-base-content">
+            {{ patient.Doctor[0]?.specialty ?? "Completar perfil" }}
+          </span>
         </div>
 
-        <div class="card-actions justify-end mt-2">
-          <button
-            class="btn btn-xs btn-circle bg-gradient-to-br from-[#00ff99] to-[#006666] border-none shadow-md hover:scale-110 transition-transform duration-150 flex items-center justify-center"
-            title="Editar"
-            (click)="openModalPatch(patient.id)"
-          >
-            <i class="fa-solid fa-pen text-black text-xs"></i>
-          </button>
+        <div class="flex flex-col">
+          <span class="font-sans text-xs text-muted">Licencia</span>
+          <span [class.text-error]="!patient.Doctor[0]?.licenceNumber" class="font-mono text-base-content">
+            {{ patient.Doctor[0]?.licenceNumber ?? "Sin licencia" }}
+          </span>
         </div>
+      </div>
+
+      <div class="flex justify-end mt-3">
+        <button
+          class="btn btn-xs btn-circle btn-ghost text-primary"
+          title="Editar"
+          (click)="openModalPatch(patient.id)"
+        >
+          <i class="fa-solid fa-pen text-xs"></i>
+        </button>
       </div>
     </div>
     }

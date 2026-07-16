@@ -4,15 +4,27 @@ import { RouterLink } from '@angular/router';
 import { ModalCrudComponentComponent } from '../modal-patch-doctor-component/modal-patch-doctor-component.component';
 import ModalCreateDoctorComponent_1 from "../modal-create-doctor/modal-create-doctor/modal-create-doctor.component";
 import ModalCreateProfileDoctorComponentComponent from "../modal-create-profile-doctor/modal-create-profile-doctor-component/modal-create-profile-doctor-component.component";
+import TextUtils from '../../../shared/utils/text-utils';
+import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.component';
+import { UiStatusBadgeComponent } from '../../../shared/components/ui/status-badge/status-badge.component';
 
 @Component({
   selector: 'table-doctors-component',
-  imports: [RouterLink, ModalCrudComponentComponent, ModalCreateDoctorComponent_1, ModalCreateProfileDoctorComponentComponent],
+  imports: [
+    RouterLink,
+    ModalCrudComponentComponent,
+    ModalCreateDoctorComponent_1,
+    ModalCreateProfileDoctorComponentComponent,
+    UiAvatarComponent,
+    UiStatusBadgeComponent,
+  ],
   templateUrl: './table-doctors.component.html',
 })
 export class TableDoctorsComponent {
   columsDoctors = input.required()
   doctors = input.required()
+
+  getInitials = TextUtils.getInitials;
 
   searchInput = output<string>()
   sortOrder = signal<SortOrderDoctor[]>(['Nombre: ascendente', 'Nombre: descendente', "Sólo activos"])

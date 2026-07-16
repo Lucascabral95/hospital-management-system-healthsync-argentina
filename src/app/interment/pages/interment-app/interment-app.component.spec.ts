@@ -118,10 +118,10 @@ describe('IntermentAppComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render at least one interment card with patient full name', async () => {
+  it('should render at least one interment row with patient full name', async () => {
     await create();
-    const articles = fixture.nativeElement.querySelectorAll('article');
-    expect(articles.length).toBeGreaterThan(0);
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(rows.length).toBeGreaterThan(0);
     expect(fixture.nativeElement.textContent).toContain('Juan Perez');
   });
 
@@ -134,7 +134,7 @@ describe('IntermentAppComponent', () => {
     expect(createBtn).toBeTruthy();
     createBtn!.click();
     fixture.detectChanges();
-    const modalTitle = fixture.nativeElement.querySelector('h1');
+    const modalTitle = fixture.nativeElement.querySelector('ui-sheet-modal h2');
     expect(modalTitle?.textContent).toContain('Crear internación');
   });
 

@@ -1,35 +1,8 @@
-<div
-  class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
+<ui-sheet-modal
+  [open]="true"
+  (openChange)="closeModal(false)"
+  title="Nueva cita médica"
 >
-  <div
-    class="w-full sm:w-[56%] xl:w-[34%] max-w-4xl bg-base-200 rounded-2xl p-4 sm:p-6 shadow-xl animate-fade-in animate-duration-300 max-h-[90vh] overflow-y-auto"
-  >
-    <div class="flex justify-between items-center mb-6">
-      <div class="flex items-center">
-        <div class="w-1.5 h-8 bg-primary rounded-full mr-3"></div>
-        <h1 class="text-xl sm:text-2xl font-bold">Crear turno</h1>
-      </div>
-      <button
-        class="btn btn-circle btn-sm btn-ghost"
-        (click)="closeModal(false)"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-5 w-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-    </div>
-
     <form
       [formGroup]="myForm"
       (ngSubmit)="onCreateAppointment()"
@@ -154,5 +127,4 @@
         </button>
       </div>
     </form>
-  </div>
-</div>
+</ui-sheet-modal>

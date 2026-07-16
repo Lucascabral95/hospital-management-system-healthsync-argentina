@@ -1,10 +1,11 @@
 import { Component, effect, inject, input, output } from '@angular/core';
 import { ServiceDoctor } from '../../../service/service-doctor.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'app-modal-post-diagnosis-component',
-  imports: [],
+  imports: [UiSheetModalComponent],
   templateUrl: './modal-post-diagnosis-component.component.html',
 })
 export class ModalPostDiagnosisComponentComponent {

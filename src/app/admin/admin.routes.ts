@@ -13,23 +13,28 @@ const adminRoutes: Routes = [
       },
       {
         path: 'doctors',
-        loadComponent: () => import('../doctors/pages/app-doctors/app-doctors.component')
+        loadComponent: () => import('../doctors/pages/app-doctors/app-doctors.component'),
+        data: { title: 'Doctores', headerMode: 'top' },
       },
       {
         path: 'doctors/id/:id',
-        loadComponent: () => import('../doctors/pages/app-doctors/app-doctors.component')
+        loadComponent: () => import('../doctors/pages/app-doctors/app-doctors.component'),
+        data: { title: 'Doctores', headerMode: 'detail' },
       },
       {
         path: 'patients',
-        loadComponent: () => import('../patients/pages/app-patients/app-patients.component')
+        loadComponent: () => import('../patients/pages/app-patients/app-patients.component'),
+        data: { title: 'Pacientes', headerMode: 'top', adminMode: true },
       },
       {
         path: 'interments',
-        loadComponent: () => import('../interment/pages/interment-app/interment-app.component')
+        loadComponent: () => import('../interment/pages/interment-app/interment-app.component'),
+        data: { title: 'Internaciones', headerMode: 'top' },
       },
       {
         path: 'appointments',
-        loadComponent: () => import('../appointments/pages/app-appointments/app-appointments.component')
+        loadComponent: () => import('../appointments/pages/admin-appointments-table/admin-appointments-table.component'),
+        data: { title: 'Citas médicas', headerMode: 'top' },
       }
     ]
   }

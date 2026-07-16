@@ -5,10 +5,11 @@ import { catchError, of, tap } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UpdatePatientsDTO } from '../../../interfaces/patients-update.interface';
 import { Gender } from '../../../interfaces/patients-get.interface';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'app-modal-patch-patients-component',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-patch-patients-component.component.html',
 })
 export default class ModalPatchPatientsComponentComponent {

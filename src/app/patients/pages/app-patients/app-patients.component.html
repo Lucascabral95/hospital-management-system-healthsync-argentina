@@ -6,23 +6,28 @@
 <error-request-component [messageInterno]="true" />
 } @else if(patientsArray.hasValue()) {
 
+@if (adminMode()) {
 <div class="w-full flex justify-center items-center mt-6 mb-2 sm:mt-4 sm:mb-0">
   <button (click)="isOpenModal.set(true)" class="btn btn-primary">
+    <i class="fa-solid fa-plus mr-1"></i>
     Crear paciente
   </button>
 </div>
+}
 
 <app-table-patients
   [currentPage]="page() ?? 1"
   [quantityPages]="quantityPages() ?? 1"
+  [adminMode]="adminMode()"
   (searchInput)="onSearch($event)"
   (filter)="onFilter($event)"
+  (createPatient)="isOpenModal.set(true)"
   [columnsPatients]="columnsPatients()"
   [patients]="filtered()"
 />
 
 <!-- ---- -->
-@if ( isOpenModal() ) {
+@if ( adminMode() && isOpenModal() ) {
 <modal-create-patients-component (close)="isOpenModal.set($event)" />
 }
 <!-- ---- -->

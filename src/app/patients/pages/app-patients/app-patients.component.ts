@@ -24,6 +24,8 @@ export default class AppPatientsComponent {
   sortedBy = toSignal(this.route.queryParamMap.pipe(map(params => params.get('orderBy') || 'name')));
   order = toSignal(this.route.queryParamMap.pipe(map(params => params.get('order') || 'desc')));
 
+  adminMode = signal<boolean>((this.route.snapshot?.data?.['adminMode'] as boolean) ?? false);
+
   errorsPatients = signal<ExceptionError>({ status: 0, message: '' });
   quantityPages = toSignal(this.patientsList.getPatients().pipe(map((res: GetPatients) => res.totalPages)));
   columnsPatients = signal(this.patientsList.patients);

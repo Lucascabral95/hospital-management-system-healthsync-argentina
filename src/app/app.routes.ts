@@ -41,8 +41,9 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: 'patients',
+        loadComponent: () => import('./dashboard/pages/home/home.component'),
         pathMatch: 'full',
+        data: { title: 'Inicio', headerMode: 'top' },
       },
       {
         path: '**',

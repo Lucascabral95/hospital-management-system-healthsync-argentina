@@ -1,9 +1,7 @@
-<div
-  class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100"
->
+<div class="overflow-x-auto rounded-box border border-line bg-base-100">
   <table class="table">
     <thead>
-      <tr>
+      <tr class="text-xs font-sans text-muted">
         <th>Paciente</th>
         <th>Especialidad</th>
         <th>Horario</th>
@@ -12,45 +10,43 @@
       </tr>
     </thead>
     <tbody>
-      @for (appointment of appointments() ?? []; track $index) {
-      <tr>
-        <td>
-          {{ appointment?.patient?.name }} {{ appointment?.patient?.last_name }}
-        </td>
-        <td>{{ appointment?.specialty }}</td>
-        <td>{{ appointment?.scheduledAt | date : "HH:mm:ss" }}</td>
-        <td>
-          <div
-            class="badge badge-sm badge-primary my-2"
-            [class.badge-warning]="appointment?.status === 'PENDING'"
-            [class.badge-primary]="appointment?.status === 'IN_PROGRESS'"
-            [class.badge-error]="appointment?.status === 'COMPLETED'"
-          >
-            {{
-              appointment?.status === "PENDING"
-                ? "Pendiente"
-                : appointment.status === "IN_PROGRESS"
-                ? "En progreso"
-                : "Completado"
-            }}
-          </div>
-        </td>
-        <td>
-          <button
-            (click)="
-              appointment.status === 'PENDING'
-                ? onUpdateStatusInProgress(appointment.id)
-                : onUpdateStatusCompleted(appointment.id)
-            "
-            class="btn btn-sm"
-            [class.btn-success]="appointment.status === 'PENDING'"
-            [class.btn-error]="appointment.status === 'IN_PROGRESS'"
-            [class.hidden]="appointment.status === 'COMPLETED'"
-          >
-            {{ appointment.status === "PENDING" ? "Atender" : "Finalizar" }}
-          </button>
-        </td>
-      </tr>
+      @for (appointment of appointments() ?? []; track appointment.id) {
+        <tr class="hover:bg-neutral-soft">
+          <td>
+            <div class="flex items-center gap-3">
+              <ui-avatar
+                [initials]="getInitials(appointment.patient?.name + ' ' + appointment.patient?.last_name)"
+                size="sm"
+              />
+              <span class="font-sans font-medium text-base-content">
+                {{ appointment?.patient?.name }} {{ appointment?.patient?.last_name }}
+              </span>
+            </div>
+          </td>
+          <td class="font-sans text-base-content">{{ appointment?.specialty }}</td>
+          <td class="font-mono text-sm text-base-content">{{ appointment?.scheduledAt | date : "HH:mm:ss" }}</td>
+          <td>
+            <ui-status-badge
+              [status]="getBadgeStatus(appointment.status)"
+              [label]="getBadgeLabel(appointment.status)"
+            />
+          </td>
+          <td>
+            <button
+              (click)="
+                appointment.status === 'PENDING'
+                  ? onUpdateStatusInProgress(appointment.id)
+                  : onUpdateStatusCompleted(appointment.id)
+              "
+              class="btn btn-sm"
+              [class.btn-primary]="appointment.status === 'PENDING'"
+              [class.btn-success]="appointment.status === 'IN_PROGRESS'"
+              [class.hidden]="appointment.status === 'COMPLETED'"
+            >
+              {{ appointment.status === "PENDING" ? "Atender" : "Finalizar" }}
+            </button>
+          </td>
+        </tr>
       }
     </tbody>
   </table>

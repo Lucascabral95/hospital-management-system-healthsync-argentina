@@ -14,10 +14,41 @@ import { PatientsService } from '../../../patients/service/patients-service.serv
 import { DataPatient } from '../../../patients/interfaces/patients-get.interface';
 import { Category, CreateIntermentDto } from '../../interfaces/create-interment.interface';
 import { Status } from '../../interfaces/update-interment.interface';
+import TextUtils from '../../../shared/utils/text-utils';
+import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.component';
+import { UiStatusBadgeComponent, BadgeStatus } from '../../../shared/components/ui/status-badge/status-badge.component';
+import { UiListRowComponent } from '../../../shared/components/ui/list-row/list-row.component';
+import { UiFilterChipsComponent, FilterChipOption } from '../../../shared/components/ui/filter-chips/filter-chips.component';
+import { UiSheetModalComponent } from '../../../shared/components/ui/sheet-modal/sheet-modal.component';
+
+const STATUS_MAP: Record<string, { badge: BadgeStatus; label: string }> = {
+  PENDING: { badge: 'pending', label: 'En espera' },
+  IN_PROGRESS: { badge: 'in-progress', label: 'En curso' },
+  COMPLETED: { badge: 'completed', label: 'Finalizado' },
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  ADMISSION: 'Admisión',
+  SECONDARY: 'Secundario',
+  COMPLICATION: 'Complicación',
+  COMORBIDITY: 'Comorbilidad',
+  DISCHARGE: 'Alta',
+};
 
 @Component({
   selector: 'app-interment-app',
-  imports: [RouterLink, ErrorRequestComponentComponent, DatePipe, ReactiveFormsModule, ToastComponentComponent],
+  imports: [
+    RouterLink,
+    ErrorRequestComponentComponent,
+    DatePipe,
+    ReactiveFormsModule,
+    ToastComponentComponent,
+    UiAvatarComponent,
+    UiStatusBadgeComponent,
+    UiListRowComponent,
+    UiFilterChipsComponent,
+    UiSheetModalComponent,
+  ],
   templateUrl: './interment-app.component.html',
 })
 export default class IntermentAppComponent {
@@ -70,6 +101,27 @@ export default class IntermentAppComponent {
   });
 
   onChangeFilter = signal<string>('Todos')
+
+  filterOptions: FilterChipOption[] = [
+    { label: 'Todos', value: 'Todos' },
+    { label: 'En espera', value: 'PENDING' },
+    { label: 'En curso', value: 'IN_PROGRESS' },
+    { label: 'Finalizado', value: 'COMPLETED' },
+  ];
+
+  getInitials = TextUtils.getInitials;
+
+  getBadgeStatus(status: string): BadgeStatus {
+    return STATUS_MAP[status]?.badge ?? 'neutral';
+  }
+
+  getBadgeLabel(status: string): string {
+    return STATUS_MAP[status]?.label ?? status;
+  }
+
+  getCategoryLabel(category: string | undefined): string {
+    return category ? CATEGORY_LABELS[category] ?? category : 'Alta';
+  }
 
   router = inject(Router)
   route = inject(ActivatedRoute)

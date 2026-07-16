@@ -1,0 +1,29 @@
+@if (open()) {
+  <div class="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <div class="absolute inset-0 bg-black/40" (click)="close()"></div>
+
+    <div
+      class="relative bg-base-100 w-full md:w-[480px] max-h-[90vh] md:max-h-[85vh] overflow-y-auto rounded-t-selector md:rounded-selector border border-line flex flex-col"
+    >
+      <div class="flex items-center justify-between px-4 py-3 border-b border-line shrink-0">
+        <h2 class="font-display font-semibold text-base-content">{{ title() }}</h2>
+        <button
+          type="button"
+          class="text-muted hover:text-base-content"
+          aria-label="Cerrar"
+          (click)="close()"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 flex-1">
+        <ng-content></ng-content>
+      </div>
+
+      <div class="px-4 py-3 border-t border-line shrink-0">
+        <ng-content select="[footer]"></ng-content>
+      </div>
+    </div>
+  </div>
+}

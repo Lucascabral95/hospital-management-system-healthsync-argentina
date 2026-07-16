@@ -9,15 +9,32 @@ import ModalPatchPatientsComponentComponent from "../../components/modal-patch-p
 import { MedicaRecordsPatientsComponentComponent } from "../../components/medical-records-patients/medica-records-patients-component/medica-records-patients-component.component";
 import ErrorRequestComponentComponent from "../../../shared/components/errors/error-request-component/error-request-component.component";
 import ServiceAuth from '../../../auth/service/auth.service';
+import TextUtils from '../../../shared/utils/text-utils';
+import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.component';
+import { UiSegmentedControlComponent, SegmentedOption } from '../../../shared/components/ui/segmented-control/segmented-control.component';
 
 @Component({
   selector: 'app-patient-detail',
-  imports: [ModalPatchPatientsComponentComponent, MedicaRecordsPatientsComponentComponent, ErrorRequestComponentComponent],
+  imports: [
+    ModalPatchPatientsComponentComponent,
+    MedicaRecordsPatientsComponentComponent,
+    ErrorRequestComponentComponent,
+    UiAvatarComponent,
+    UiSegmentedControlComponent,
+  ],
   templateUrl: './patient-detail.component.html',
 })
 export default class PatientDetailComponent {
   router = inject(Router)
   route = inject(ActivatedRoute)
+
+  getInitials = TextUtils.getInitials;
+
+  tabOptions: SegmentedOption[] = [
+    { label: 'Información', value: 'info' },
+    { label: 'Historial médico', value: 'history' },
+  ];
+  activeTab = signal<string>('info');
   patientService = inject(PatientsService)
   authService = inject(ServiceAuth)
 

@@ -1,0 +1,57 @@
+<div class="flex flex-col gap-6 pb-4">
+  <div>
+    <h2 class="font-display font-bold text-2xl text-base-content">
+      Hola{{ fullName() ? ', ' + fullName() : '' }} 👋
+    </h2>
+    <p class="text-sm text-muted mt-1">Este es el resumen general del hospital.</p>
+  </div>
+
+  @if (loadingCounts()) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="h-24 bg-neutral-soft rounded-box animate-pulse"></div>
+      }
+    </div>
+  } @else if (errorCounts()) {
+    <ui-card>
+      <p class="text-sm text-error">No se pudieron cargar las estadísticas del hospital.</p>
+    </ui-card>
+  } @else if (counts()) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <ui-stat-card label="Doctores" [value]="counts()!.totalDoctors" />
+      <ui-stat-card label="Pacientes" [value]="counts()!.totalPatients" />
+      <ui-stat-card label="Internaciones" [value]="counts()!.totalInterments" />
+      <ui-stat-card label="Citas médicas" [value]="counts()!.totalAppointments" />
+    </div>
+  }
+
+  <div>
+    <h3 class="font-display font-semibold text-base text-base-content mb-3">Accesos rápidos</h3>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      @for (link of quickLinks(); track link.route) {
+        <a [routerLink]="link.route" class="block">
+          <ui-card padding="md">
+            <div class="flex flex-col items-start gap-3">
+              <span class="w-10 h-10 rounded-field bg-primary-soft text-primary flex items-center justify-center text-lg">
+                <i class="{{ link.icon }}"></i>
+              </span>
+              <span class="font-sans font-medium text-sm text-base-content">{{ link.label }}</span>
+            </div>
+          </ui-card>
+        </a>
+      }
+    </div>
+  </div>
+
+  <div>
+    <h3 class="font-display font-semibold text-base text-base-content mb-3">Actividad reciente</h3>
+    <ui-card>
+      <div class="flex flex-col items-center justify-center py-8 text-center gap-2">
+        <span class="text-3xl text-placeholder">
+          <i class="fa-regular fa-clock"></i>
+        </span>
+        <p class="text-sm text-muted">Todavía no hay actividad reciente para mostrar.</p>
+      </div>
+    </ui-card>
+  </div>
+</div>
