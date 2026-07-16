@@ -1,22 +1,7 @@
 <section class="flex flex-col">
-  <div class="flex flex-col sm:flex-row justify-between items-center mt-4">
+  <div class="flex flex-col sm:flex-row justify-between items-center mt-4 gap-3">
     <label class="input w-full sm:w-80">
-      <svg
-        class="h-[1em] opacity-50"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-      >
-        <g
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          stroke-width="2.5"
-          fill="none"
-          stroke="currentColor"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </g>
-      </svg>
+      <i class="fa-solid fa-magnifying-glass text-muted"></i>
       <input
         type="search"
         class="grow"
@@ -24,11 +9,9 @@
         #txt
         (input)="searchInput.emit(txt.value)"
       />
-      <kbd class="kbd kbd-sm">⌘</kbd>
-      <kbd class="kbd kbd-sm">K</kbd>
     </label>
-    <div class="hs-dropdown relative inline-flex w-full sm:w-64 mt-3 sm:mt-0">
-      <select class="select select-primary w-full" (change)="onChange($event)">
+    <div class="hs-dropdown relative inline-flex w-full sm:w-64">
+      <select class="select w-full" (change)="onChange($event)">
         <option disabled selected>Todos</option>
         @for (sort of sorted() ?? []; track $index) {
         <option>{{ sort }}</option>
@@ -37,40 +20,79 @@
     </div>
   </div>
 
-  <div
-    class="mt-4 overflow-x-auto rounded-box border border-base-content/5 bg-base-100"
-  >
+  <div class="mt-4 overflow-x-auto rounded-box border border-line bg-base-100 hidden sm:block">
     <table class="table">
       <thead>
-        <tr>
+        <tr class="text-xs font-sans text-muted">
           @for (column of columnsPatients() ?? []; track $index) {
           <th>{{ column }}</th>
+          }
+          @if (adminMode()) {
+          <th>Estado</th>
           }
         </tr>
       </thead>
       <tbody>
         @for (patient of patients() ?? []; track $index) {
-        <tr>
+        <tr class="hover:bg-neutral-soft">
           <th>
             <a
-              class="w-fit cursor-pointer hover:text-primary hover:underline"
+              class="flex items-center gap-3 w-fit cursor-pointer hover:text-primary"
               [routerLink]="['/patients/detail']"
               [queryParams]="{ id: patient.id }"
             >
-              {{ patient.name }} {{ patient.last_name }}
+              <ui-avatar [initials]="getInitials(patient.name + ' ' + patient.last_name)" size="sm" />
+              <span class="font-sans font-medium">{{ patient.name }} {{ patient.last_name }}</span>
             </a>
           </th>
-          <td>{{ patient.dni }}</td>
-          <td>{{ patient.phone }}</td>
-          <td>{{ patient.email }}</td>
-          <td>{{ patient.date_born }}</td>
+          <td class="font-mono text-sm text-base-content">{{ patient.dni }}</td>
+          <td class="text-base-content">{{ patient.phone }}</td>
+          <td class="text-base-content">{{ patient.email }}</td>
+          <td class="font-mono text-sm text-base-content">{{ patient.date_born }}</td>
+          @if (adminMode()) {
+          <td>
+            <ui-status-badge
+              [status]="patient.is_admitted ? 'in-progress' : 'neutral'"
+              [label]="patient.is_admitted ? 'Internado' : 'Ambulatorio'"
+            />
+          </td>
+          }
         </tr>
         }
       </tbody>
     </table>
   </div>
+
+  <div class="mt-4 sm:hidden space-y-3">
+    @for (patient of patients() ?? []; track $index) {
+    <a
+      [routerLink]="['/patients/detail']"
+      [queryParams]="{ id: patient.id }"
+      class="flex items-center gap-3 bg-base-100 border border-line rounded-box p-4"
+    >
+      <ui-avatar [initials]="getInitials(patient.name + ' ' + patient.last_name)" size="md" />
+      <div class="flex-1 min-w-0">
+        <p class="font-sans font-medium text-base-content truncate">{{ patient.name }} {{ patient.last_name }}</p>
+        <p class="text-sm text-muted font-mono truncate">{{ patient.dni }}</p>
+      </div>
+      @if (adminMode()) {
+      <ui-status-badge
+        [status]="patient.is_admitted ? 'in-progress' : 'neutral'"
+        [label]="patient.is_admitted ? 'Internado' : 'Ambulatorio'"
+      />
+      } @else {
+      <i class="fa-solid fa-chevron-right text-placeholder text-sm"></i>
+      }
+    </a>
+    }
+  </div>
+
   <pagination-component
     [currentPage]="currentPage()"
     [quantityPages]="quantityPages()"
   />
+
+  @if (adminMode()) {
+  <ui-fab icon="fa-plus" ariaLabel="Crear paciente" (clicked)="createPatient.emit()" />
+  }
 </section>

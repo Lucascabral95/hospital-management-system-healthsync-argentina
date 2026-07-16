@@ -9,10 +9,37 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Status } from '../../interfaces/update-interment.interface';
 import { ToastComponentComponent } from "../../../shared/components/errors/toast-component/toast-component.component";
 import { ModalAddDiagnosisComponent } from "../../components/modal-add-diagnosis/modal-add-diagnosis.component";
+import TextUtils from '../../../shared/utils/text-utils';
+import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.component';
+import { UiStatusBadgeComponent, BadgeStatus } from '../../../shared/components/ui/status-badge/status-badge.component';
+import { UiSegmentedControlComponent, SegmentedOption } from '../../../shared/components/ui/segmented-control/segmented-control.component';
+
+const STATUS_MAP: Record<string, { badge: BadgeStatus; label: string }> = {
+  PENDING: { badge: 'pending', label: 'En espera' },
+  IN_PROGRESS: { badge: 'in-progress', label: 'En curso' },
+  COMPLETED: { badge: 'completed', label: 'Finalizado' },
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  ADMISSION: 'Ingreso',
+  SECONDARY: 'Secundario',
+  COMPLICATION: 'Complicación',
+  COMORBIDITY: 'Comorbilidad',
+  DISCHARGE: 'Alta',
+};
 
 @Component({
   selector: 'app-interment-detail',
-  imports: [DatePipe, ReactiveFormsModule, ToastComponentComponent, ModalAddDiagnosisComponent, RouterLink],
+  imports: [
+    DatePipe,
+    ReactiveFormsModule,
+    ToastComponentComponent,
+    ModalAddDiagnosisComponent,
+    RouterLink,
+    UiAvatarComponent,
+    UiStatusBadgeComponent,
+    UiSegmentedControlComponent,
+  ],
   templateUrl: './interment-detail.component.html',
 })
 export default class IntermentDetailComponent {
@@ -20,6 +47,26 @@ export default class IntermentDetailComponent {
   route = inject(ActivatedRoute)
   serviceInterment = inject(ServiceIntermnentService)
   fb = inject(FormBuilder)
+
+  getInitials = TextUtils.getInitials;
+
+  tabOptions: SegmentedOption[] = [
+    { label: 'Internación', value: 'interment' },
+    { label: 'Diagnósticos', value: 'diagnosis' },
+  ];
+  activeTab = signal<string>('interment');
+
+  getBadgeStatus(status: string): BadgeStatus {
+    return STATUS_MAP[status]?.badge ?? 'neutral';
+  }
+
+  getBadgeLabel(status: string): string {
+    return STATUS_MAP[status]?.label ?? status;
+  }
+
+  getCategoryLabel(category: string | undefined): string {
+    return category ? CATEGORY_LABELS[category] ?? category : 'Alta';
+  }
 
   formInterments = this.fb.group({
     status: [''],

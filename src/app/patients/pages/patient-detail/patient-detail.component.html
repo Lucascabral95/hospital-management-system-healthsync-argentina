@@ -1,203 +1,140 @@
 @if (loading()) {
-<p>Cargando...</p>
+<div class="flex justify-center p-8">
+  <span class="loading loading-spinner loading-lg text-primary"></span>
+</div>
 } @else if ( errorRequest() ) {
 <error-request-component
   [message]="errorRequest()!.error.message ?? 'Error desconocido'"
 />
 } @else {
 
-<section class="w-full flex flex-col">
-  <div class="w-full pt-0 pb-4 px-2 sm:p-4 rounded-2xl">
-    <div class="flex justify-between items-center">
-      <div class="flex items-center">
-        <h1 class="text-xl sm:text-2xl font-medium mb-2 sm:mb-4">
-          Información personal
-        </h1>
+<section class="w-full flex flex-col gap-6">
+  <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <ui-avatar
+          [initials]="getInitials((patientsDetails()?.name ?? '') + ' ' + (patientsDetails()?.last_name ?? ''))"
+          size="lg"
+        />
+        <div>
+          <p class="text-xl sm:text-2xl font-display font-bold text-base-content">
+            Paciente {{ patientsDetails()?.name }} {{ patientsDetails()?.last_name }}
+          </p>
+          <div class="badge badge-soft badge-primary mt-1 font-mono">
+            DNI {{ patientsDetails()?.dni }}
+          </div>
+        </div>
       </div>
-      <div
-        [class.hidden]="rolePersonal() === 'DOCTOR'"
-        class="flex items-center"
-        (click)="isOpenModal.set(true)"
-      >
-        <button class="btn btn-primary hidden sm:block">Editar datos</button>
-        <button class="btn btn-primary btn-xs block sm:hidden">
-          <i class="fa-solid fa-pen"> </i>
+
+      <div [class.hidden]="rolePersonal() === 'DOCTOR'">
+        <button class="btn btn-primary btn-sm" (click)="isOpenModal.set(true)">
+          <i class="fa-solid fa-pen mr-1"></i>
+          Editar datos
         </button>
       </div>
     </div>
-    <div class="flex mt-4 mb-6 sm:mb-8">
-      <div
-        class="w-16 h-16 sm:w-20 sm:h-20 flex justify-center items-center rounded-full border border-primary"
-      >
-        <i class="fa-solid fa-user text-xl sm:text-2xl text-primary"></i>
-      </div>
-      <div class="flex flex-col justify-center ml-2 sm:ml-3">
-        <p class="text-xl sm:text-2xl font-bold text-base-content">
-          Paciente {{ patientsDetails()?.name }}
-          {{ patientsDetails()?.last_name }}
-        </p>
-        <div class="badge badge-primary badge-sm mt-1">
-          DNI {{ patientsDetails()?.dni }}
-        </div>
-      </div>
-    </div>
-    <div class="divider"></div>
-    <form class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6 mb-4">
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-id-card mr-2"></i>Nombre completo
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.name + ' ' + patientsDetails()?.last_name"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-id-card mr-2"></i>DNI
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.dni"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-calendar-days mr-2"></i>Fecha de nacimiento
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.date_born"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-venus-mars mr-2"></i>Genero
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.gender"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-phone mr-2"></i>Numero de telefono
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.phone"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-envelope mr-2"></i>Email
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.email"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-house mr-2"></i>Calle
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.street"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-city mr-2"></i>Ciudad
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.city"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-map-location-dot mr-2"></i>Provincia
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.state"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-envelope mr-2"></i>Codigo postal
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.zip_code"
-        />
-      </div>
-
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-flag mr-2"></i>Pais
-          </span>
-        </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30"
-          [value]="patientsDetails()?.country"
-        />
-      </div>
-    </form>
-    <div class="divider"></div>
   </div>
 
-  @if (isOpenModal()) {
+  <ui-segmented-control [options]="tabOptions" [(value)]="activeTab" />
 
+  @if (activeTab() === 'info') {
+    <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+      <h1 class="font-display font-semibold text-lg text-base-content mb-4">
+        Información personal
+      </h1>
+      <form class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-id-card text-muted"></i>Nombre completo
+          </label>
+          <input
+            type="text"
+            class="input w-full bg-neutral-soft"
+            [value]="patientsDetails()?.name + ' ' + patientsDetails()?.last_name"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-id-card text-muted"></i>DNI
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft font-mono" [value]="patientsDetails()?.dni" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-days text-muted"></i>Fecha de nacimiento
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.date_born" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-venus-mars text-muted"></i>Género
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.gender" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-phone text-muted"></i>Número de teléfono
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.phone" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-envelope text-muted"></i>Email
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.email" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-house text-muted"></i>Calle
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.street" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-city text-muted"></i>Ciudad
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.city" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-map-location-dot text-muted"></i>Provincia
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.state" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-envelope text-muted"></i>Código postal
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.zip_code" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+            <i class="fa-solid fa-flag text-muted"></i>País
+          </label>
+          <input type="text" class="input w-full bg-neutral-soft" [value]="patientsDetails()?.country" />
+        </div>
+      </form>
+    </div>
+  } @else {
+    <medical-records-patients-component [patientId]="currentID()!" />
+  }
+
+  @if (isOpenModal()) {
   <app-modal-patch-patients-component
     [isIDPatient]="currentID()!"
     (close)="isOpenModal.set($event)"
   />
   }
-
-  <medical-records-patients-component [patientId]="currentID()!" />
 </section>
 
 }

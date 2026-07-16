@@ -1,0 +1,48 @@
+<aside
+  class="hidden md:flex flex-col w-[236px] shrink-0 h-screen px-4 py-6 bg-base-100 border-r border-line text-base-content"
+>
+  <a routerLink="/" class="flex items-center gap-2 px-2">
+    <span class="text-primary text-2xl">
+      <i class="fa-solid fa-hospital"></i>
+    </span>
+    <h1 class="font-display font-bold text-primary text-xl">HealthSync</h1>
+  </a>
+
+  <nav class="flex-1 mt-8 space-y-1">
+    @for (item of items(); track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="bg-primary-soft text-primary"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="flex items-center gap-3 px-3 py-2.5 rounded-field text-sm font-sans font-medium text-base-content hover:bg-neutral-soft transition-colors"
+      >
+        <i class="{{ item.icon }} w-4 text-center"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="mt-6 flex items-center justify-between px-2">
+    <button
+      type="button"
+      class="btn btn-circle btn-ghost btn-sm"
+      (click)="toggleDarkMode.emit()"
+      aria-label="Cambiar tema"
+    >
+      @if (!darkMode()) {
+        <i class="fa-solid fa-moon"></i>
+      } @else {
+        <i class="fa-regular fa-sun"></i>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-sm btn-primary gap-2"
+      (click)="logout.emit()"
+    >
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Salir</span>
+    </button>
+  </div>
+</aside>

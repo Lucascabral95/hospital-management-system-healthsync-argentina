@@ -1,92 +1,112 @@
-<section
-  class="w-full h-screen flex flex-col justify-center items-center p-4 fixed bg-violet-900 bg-[url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')] bg-cover bg-center bg-no-repeat"
->
-  <div class="w-full max-w-[446px] h-fit z-10">
-    <div
-      class="w-full p-6 sm:p-8 rounded-2xl shadow-2xl border border-white/30 bg-white/60 backdrop-blur-xl"
-    >
-      <div class="flex flex-col mb-3">
-        <h2 class="text-xl font-bold text-center">Inicio de sesión</h2>
-        <p class="text-sm text-center text-gray-500 mt-1">
-          Ingresá tu información para iniciar sesión
-        </p>
+<section class="min-h-screen w-full flex bg-base-200">
+  <div
+    class="hidden md:flex md:w-1/2 lg:w-2/5 flex-col justify-between p-10 bg-primary text-primary-content relative overflow-hidden"
+  >
+    <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-white/10"></div>
+    <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-white/10"></div>
+
+    <div class="relative z-10 flex items-center gap-2">
+      <i class="fa-solid fa-hospital text-2xl"></i>
+      <span class="font-display font-bold text-xl">HealthSync</span>
+    </div>
+
+    <div class="relative z-10 max-w-sm">
+      <h2 class="font-display text-3xl font-bold leading-tight mb-3">
+        Gestión hospitalaria clara y en tiempo real
+      </h2>
+      <p class="text-sm text-primary-content/80">
+        Pacientes, internaciones y turnos médicos en un solo lugar, pensado para equipos clínicos.
+      </p>
+    </div>
+
+    <p class="relative z-10 text-xs text-primary-content/60">© 2026 HealthSync</p>
+  </div>
+
+  <div class="flex-1 flex items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-[420px]">
+      <div class="md:hidden flex items-center gap-2 justify-center mb-6">
+        <i class="fa-solid fa-hospital text-primary text-2xl"></i>
+        <span class="font-display font-bold text-xl text-primary">HealthSync</span>
       </div>
-      <div class="flex flex-col">
+
+      <div class="bg-base-100 border border-line rounded-box p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col mb-6">
+          <h2 class="font-display text-xl font-bold text-base-content">Inicio de sesión</h2>
+          <p class="text-sm text-muted mt-1">
+            Ingresá tu información para iniciar sesión
+          </p>
+        </div>
+
         <form [formGroup]="myForm" (ngSubmit)="onSubmit()">
-          <div class="flex flex-col my-2 sm:my-4">
-            <label for="email" class="mb-2 text-sm font-medium">Email</label>
+          <div class="flex flex-col gap-1.5 mb-4">
+            <label for="email" class="text-sm font-sans font-medium text-base-content">Email</label>
             <input
               formControlName="email"
               type="email"
-              class="input w-full text-sm"
+              id="email"
+              class="input w-full"
               placeholder="Ejemplo@hotmail.com"
               [class.input-error]="
                 formUtils.isValidField(myForm, 'email') || errorRequest()!
               "
-              [class.bg-red-100]="
-                formUtils.isValidField(myForm, 'email') || errorRequest()!
-              "
             />
             @if ( formUtils.isValidField(myForm, 'email') ) {
-            <p class="text-xs text-red-600 mt-[4px]">
-              {{ formUtils.getFieldError(myForm, "email") }}
-            </p>
+              <p class="text-xs text-error">
+                {{ formUtils.getFieldError(myForm, "email") }}
+              </p>
             }
           </div>
-          <div class="flex flex-col my-2 sm:my-4">
-            <label for="password" class="mb-2 text-sm font-medium"
-              >Password</label
-            >
+
+          <div class="flex flex-col gap-1.5 mb-4">
+            <label for="password" class="text-sm font-sans font-medium text-base-content">Password</label>
             <input
               formControlName="password"
               type="password"
-              class="input w-full text-sm"
+              id="password"
+              class="input w-full"
               placeholder="********"
               [class.input-error]="
                 formUtils.isValidField(myForm, 'password') || errorRequest()!
               "
-              [class.bg-red-100]="
-                formUtils.isValidField(myForm, 'password') || errorRequest()!
-              "
             />
             @if ( formUtils.isValidField(myForm, 'password') ) {
-            <p class="text-xs text-red-600 mt-[4px]">
-              {{ formUtils.getFieldError(myForm, "password") }}
-            </p>
+              <p class="text-xs text-error">
+                {{ formUtils.getFieldError(myForm, "password") }}
+              </p>
             }
           </div>
 
           @if ( errorRequest()! ) {
-          <div class="my-2 sm:my-6 text-center">
-            <p class="text-sm text-red-600">
-              {{ errorRequest()!.message || "Error en el inicio de sesión" }}
-            </p>
-          </div>
+            <div class="mb-4 text-center">
+              <p class="text-sm text-error">
+                {{ errorRequest()!.message || "Error en el inicio de sesión" }}
+              </p>
+            </div>
           }
 
-          <div class="mt-2 sm:mt-4 mb-3">
-            <button
-              type="submit"
-              class="btn btn-neutral w-full"
-              [disabled]="loadingRequest()"
-            >
-              Iniciar sesión
-            </button>
-          </div>
-        </form>
-      </div>
-      <div class="mt-2">
-        <span class="text-sm text-neutral text-center block">
-          ¿No tenés una cuenta todavía?
-          <a
-            routerLink="/auth/register"
-            class="underline hover:text-primary cursor-pointer"
+          <button
+            type="submit"
+            class="btn btn-primary w-full mt-2"
+            [disabled]="loadingRequest()"
           >
-            Registrate
-          </a>
-        </span>
+            @if (loadingRequest()) {
+              <span class="loading loading-spinner loading-sm"></span>
+            }
+            Iniciar sesión
+          </button>
+        </form>
+
+        <div class="mt-6 text-center">
+          <span class="text-sm text-muted">
+            ¿No tenés una cuenta todavía?
+            <a routerLink="/auth/register" class="text-primary font-medium hover:underline">
+              Registrate
+            </a>
+          </span>
+        </div>
       </div>
     </div>
   </div>
+
   <toast-component [toast]="toastStatusCode()" />
 </section>

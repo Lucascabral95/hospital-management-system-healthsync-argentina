@@ -1,36 +1,8 @@
-<div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+<ui-sheet-modal
+  [open]="true"
+  (openChange)="closeModal()"
+  title="Editar doctor"
 >
-  <div
-    class="w-full sm:w-[90%] md:w-[80%] lg:w-[70%] xl:w-[60%] max-w-4xl bg-base-200 rounded-2xl p-4 sm:p-6 shadow-xl animate-fade-in animate-duration-300 max-h-[90vh] overflow-y-auto"
-  >
-    <div class="flex justify-between items-center mb-6">
-      <div class="flex items-center">
-        <div class="w-1.5 h-8 bg-primary rounded-full mr-3"></div>
-        <h1 class="text-xl sm:text-2xl font-bold">Editar personal</h1>
-      </div>
-      <button
-        class="btn btn-circle btn-sm btn-ghost"
-        (click)="closeModal()"
-        type="button"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-5 w-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-    </div>
-
     <form [formGroup]="myForm" (ngSubmit)="onSubmit()" class="space-y-6">
       <div class="mb-4">
         <h2 class="text-base sm:text-lg font-semibold mb-3 text-primary">
@@ -172,61 +144,4 @@
         <button class="btn btn-primary" type="submit">Editar</button>
       </div>
     </form>
-  </div>
-</div>
-
-<!-- <div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
->
-  <div
-    class="sm:w-1/3 sm:min-w-[520px] bg-base-200 rounded-2xl p-6 shadow-lg animate-fade-in max-h-[92vh] overflow-y-auto w-full"
-  >
-    <div class="flex justify-between items-center mb-4">
-      <h1 class="text-xl sm:text-2xl font-bold">
-        Editar personal de {{ doctorArray()?.full_name }}
-      </h1>
-    </div>
-    <form [formGroup]="myForm" (ngSubmit)="onSubmit()">
-      <div class="form-control">
-        <div class="control my-4">
-          <label for="full_name" class="fieldset-legend text-sm sm:text-base">
-            Nombre completo
-          </label>
-          <input type="text" class="input w-full" formControlName="full_name" />
-        </div>
-        <div class="control my-4">
-          <label for="email" class="fieldset-legend text-sm sm:text-base">
-            Email
-          </label>
-          <input type="email" class="input w-full" formControlName="email" />
-        </div>
-        <div class="control my-4">
-          <label for="role" class="fieldset-legend text-sm sm:text-base">
-            Role
-          </label>
-          <select class="select w-full" formControlName="role">
-            <option value="" disabled selected>Seleccioná tu rol</option>
-            <option value="ADMIN">ADMIN</option>
-            <option value="DOCTOR">DOCTOR</option>
-          </select>
-        </div>
-        <div class="control my-4">
-          <label for="status" class="fieldset-legend text-sm sm:text-base">
-            Estado
-          </label>
-          <select class="select w-full" formControlName="is_active">
-            <option value="" disabled selected>Seleccioná el status</option>
-            <option value="ACTIVE">Activo</option>
-            <option value="INACTIVE">Inactivo</option>
-          </select>
-        </div>
-        <div class="flex justify-end mt-6">
-          <button class="btn btn-neutral mr-2" (click)="closeModal()">
-            Cancelar
-          </button>
-          <button class="btn btn-primary" type="submit">Editar</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</div> -->
+</ui-sheet-modal>

@@ -1,0 +1,16 @@
+<header class="hidden md:flex items-center justify-between px-6 py-4 border-b border-line bg-base-100">
+  <h1 class="font-display font-semibold text-xl text-base-content">{{ title() }}</h1>
+
+  <div class="flex items-center gap-3">
+    <button
+      type="button"
+      class="flex items-center gap-2 px-3 py-2 rounded-field border border-line text-sm text-muted hover:bg-neutral-soft transition-colors w-64"
+      (click)="openSearch.emit()"
+    >
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Buscar…</span>
+    </button>
+
+    <span class="badge badge-soft badge-primary font-sans font-medium">{{ role() }}</span>
+  </div>
+</header>

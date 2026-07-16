@@ -5,10 +5,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DoctorDetail } from '../../interfaces/doctor-detail.interface';
 import { catchError, of, tap } from 'rxjs';
 import { PatchDoctor } from '../../interfaces/doctor-update.interface';
+import { UiSheetModalComponent } from '../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'modal-patch-doctor-component',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-patch-doctor-component.component.html',
 })
 export class ModalCrudComponentComponent {

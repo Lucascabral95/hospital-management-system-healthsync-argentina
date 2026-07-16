@@ -1,0 +1,37 @@
+<nav
+  class="md:hidden fixed bottom-0 left-0 right-0 bg-base-100 border-t border-line shadow-[0_-2px_10px_rgba(0,0,0,0.06)] flex justify-around items-center h-16 z-30"
+>
+  @for (item of primaryItems(); track item.route) {
+    <a
+      [routerLink]="item.route"
+      routerLinkActive="text-primary"
+      [routerLinkActiveOptions]="{ exact: false }"
+      class="flex flex-col items-center justify-center h-full px-3 text-muted"
+    >
+      <i class="{{ item.icon }} text-lg"></i>
+      <span class="text-xs mt-1 font-sans">{{ item.label }}</span>
+    </a>
+  }
+
+  <button
+    type="button"
+    class="flex flex-col items-center justify-center h-full px-3 text-muted"
+    (click)="moreOpen.set(true)"
+  >
+    <i class="fa-solid fa-ellipsis text-lg"></i>
+    <span class="text-xs mt-1 font-sans">Más</span>
+  </button>
+</nav>
+
+<ui-sheet-modal [(open)]="moreOpen" title="Más opciones">
+  @for (item of overflowItems(); track item.route) {
+    <ui-list-row
+      [title]="item.label"
+      trailingType="chevron"
+      [routerLink]="item.route"
+      (rowClick)="onMoreItemClick()"
+    />
+  }
+
+  <ui-list-row title="Cerrar sesión" trailingType="none" (rowClick)="onLogout()" />
+</ui-sheet-modal>

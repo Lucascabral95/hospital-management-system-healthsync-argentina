@@ -6,10 +6,11 @@ import { AddAndCreateDiagnosisDto } from '../../interfaces/create-diagnosis.inte
 import { Category } from '../../interfaces/create-interment.interface';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PatientsService } from '../../../patients/service/patients-service.service';
+import { UiSheetModalComponent } from '../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'app-modal-add-diagnosis',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-add-diagnosis.component.html',
 })
 export class ModalAddDiagnosisComponent {

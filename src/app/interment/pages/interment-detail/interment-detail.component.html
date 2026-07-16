@@ -1,127 +1,80 @@
 @if(serviceInterment.loadingIntermentById()) {
-<p>Cargando...</p>
+<div class="flex justify-center p-8">
+  <span class="loading loading-spinner loading-lg text-primary"></span>
+</div>
 } @else if (serviceInterment.errorRequest()) {
-<p>
-  Error {{ serviceInterment.errorRequest()!.error.statusCode ?? 500 }}
-  {{
-    serviceInterment.errorRequest()!.error.message ?? "Internal Server Error"
-  }}
-</p>
+<div class="max-w-md mx-auto my-8 p-6 bg-base-100 border border-line rounded-box">
+  <p class="text-error font-sans">
+    Error {{ serviceInterment.errorRequest()!.error.statusCode ?? 500 }}
+    {{ serviceInterment.errorRequest()!.error.message ?? "Internal Server Error" }}
+  </p>
+</div>
 } @else {
 
-<section class="w-full flex flex-col items-center">
-  <div class="w-full pt-0 pb-2 px-2 sm:p-4 rounded-2xl">
-    <div class="flex justify-between items-center">
-      <div class="flex items-center">
-        <h1 class="text-xl sm:text-2xl font-medium mb-2 sm:mb-4">
-          Detalle de internación
-        </h1>
-      </div>
-    </div>
-    <div class="flex mt-4 mb-6 w-full">
-      <div
-        class="flex flex-col sm:flex-row justify-between sm:items-center w-full"
-      >
-        <div class="flex items-center">
-          <div
-            class="w-16 h-16 sm:w-20 sm:h-20 flex justify-center items-center rounded-full border border-primary"
-          >
-            <i
-              class="fa-solid fa-bed-pulse text-xl sm:text-2xl text-primary"
-            ></i>
+<section class="w-full flex flex-col gap-6">
+  <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+      <div class="flex items-center gap-4">
+        <ui-avatar
+          [initials]="getInitials(serviceInterment.intermentGetByID()!.patient.name + ' ' + serviceInterment.intermentGetByID()!.patient.last_name)"
+          size="lg"
+        />
+        <div>
+          <p class="text-xl sm:text-2xl font-display font-bold text-base-content">
+            Paciente {{ serviceInterment.intermentGetByID()!.patient.name }}
+            {{ serviceInterment.intermentGetByID()!.patient.last_name }}
+          </p>
+          <div class="flex items-center gap-2 mt-1">
+            <ui-status-badge
+              [status]="getBadgeStatus(serviceInterment.intermentGetByID()!.status)"
+              [label]="getBadgeLabel(serviceInterment.intermentGetByID()!.status)"
+            />
           </div>
-          <div class="flex flex-col justify-center ml-2 sm:ml-3">
-            <p class="text-xl sm:text-2xl font-bold text-base-content">
-              Paciente {{ serviceInterment.intermentGetByID()!.patient.name }}
-              {{ serviceInterment.intermentGetByID()!.patient.last_name }}
-            </p>
-            <div
-              class="badge badge-sm mt-1"
-              [class.badge-success]="
-                serviceInterment.intermentGetByID()!.status === 'COMPLETED'
-              "
-              [class.badge-error]="
-                serviceInterment.intermentGetByID()!.status === 'IN_PROGRESS'
-              "
-              [class.badge-warning]="
-                serviceInterment.intermentGetByID()!.status === 'PENDING'
-              "
-            >
-              {{
-                serviceInterment.intermentGetByID()!.status === "COMPLETED"
-                  ? "Finalizado"
-                  : serviceInterment.intermentGetByID()!.status ===
-                    "IN_PROGRESS"
-                  ? "En curso"
-                  : "En espera"
-              }}
-            </div>
-            <span class="text-xs text-base-content/60 my-1 font-medium">
-              Fecha de ingreso:
-              {{
-                serviceInterment.intermentGetByID()?.createdAt
-                  | date : "dd/MM/yyyy/HH:mm"
-              }}
-            </span>
-          </div>
-        </div>
-        <div
-          class="flex justify-center sm:justify-between items-center mt-2 sm:mt-0"
-        >
-          @if ( serviceInterment.intermentGetByID()!.status !== 'COMPLETED' ) {
-          <button
-            (click)="clearPatient('COMPLETED')"
-            class="btn btn-success btn-sm sm:btn-md"
-          >
-            Dar de alta
-          </button>
-          } @else {
-          <div class="flex flex-col justify-center">
-            <button
-              (click)="clearPatient('PENDING')"
-              class="btn btn-error btn-sm sm:btn-md"
-            >
-              Dar de baja
-            </button>
-            @if ( serviceInterment.intermentGetByID()!.dischargeDate ) {
-            <div class="badge badge-success badge-sm mt-1">
-              Egreso:
-              {{
-                serviceInterment.intermentGetByID()?.dischargeDate
-                  | date : "dd/MM/yyyy/HH:mm"
-              }}
-            </div>
-            }
-          </div>
-          }
-        </div>
-      </div>
-    </div>
-    <div class="divider"></div>
-    <form
-      class="grid grid-cols-2 sm:grid-cols-2 gap-4 sm:gap-6 mt-3 mb-2 sm:mt-6 sm:mb-4"
-      [formGroup]="formInterments"
-      (ngSubmit)="onSubmitInterment()"
-    >
-      <div class="form-control col-span-2">
-        <label class="label">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-circle-check mr-2"></i>Información del
-            paciente
+          <span class="text-xs text-muted my-1 font-sans block">
+            Fecha de ingreso:
+            {{ serviceInterment.intermentGetByID()?.createdAt | date : "dd/MM/yyyy/HH:mm" }}
           </span>
-        </label>
+        </div>
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-id-card mr-2"></i>Nombre completo
+      <div class="flex justify-center sm:justify-end items-center">
+        @if ( serviceInterment.intermentGetByID()!.status !== 'COMPLETED' ) {
+        <button (click)="clearPatient('COMPLETED')" class="btn btn-success btn-sm sm:btn-md">
+          Dar de alta
+        </button>
+        } @else {
+        <div class="flex flex-col items-end gap-1">
+          <button (click)="clearPatient('PENDING')" class="btn btn-error btn-sm sm:btn-md">
+            Dar de baja
+          </button>
+          @if ( serviceInterment.intermentGetByID()!.dischargeDate ) {
+          <span class="badge badge-soft badge-success">
+            Egreso: {{ serviceInterment.intermentGetByID()?.dischargeDate | date : "dd/MM/yyyy/HH:mm" }}
           </span>
+          }
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <ui-segmented-control [options]="tabOptions" [(value)]="activeTab" />
+
+  @if (activeTab() === 'interment') {
+  <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+    <form class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6" [formGroup]="formInterments" (ngSubmit)="onSubmitInterment()">
+      <h2 class="font-display font-semibold text-base text-base-content sm:col-span-2">
+        <i class="fa-solid fa-circle-check text-primary mr-2"></i>Información del paciente
+      </h2>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-id-card text-muted"></i>Nombre completo
         </label>
         <input
           readonly
           type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 cursor-not-allowed"
+          class="input w-full bg-neutral-soft"
           [value]="
             serviceInterment.intermentGetByID()!.patient.name +
             ' ' +
@@ -130,45 +83,35 @@
         />
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-id-card mr-2"></i>DNI
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-id-card text-muted"></i>DNI
         </label>
         <input
           readonly
           type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 cursor-not-allowed"
+          class="input w-full bg-neutral-soft font-mono"
           [value]="serviceInterment.intermentGetByID()!.patient.dni"
         />
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-venus-mars mr-2"></i> Genero
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-venus-mars text-muted"></i>Género
         </label>
         <input
           readonly
           type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 cursor-not-allowed"
+          class="input w-full bg-neutral-soft"
           [value]="serviceInterment.intermentGetByID()!.patient.gender"
         />
       </div>
 
-      <div class="form-control flex flex-col">
-        <label for="status" class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            Estado de internación
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label for="status" class="text-sm font-sans font-medium text-base-content">
+          Estado de internación
         </label>
-        <select
-          class="select select-bordered w-full focus:outline-primary cursor-not-allowed"
-          formControlName="status"
-          readonly
-        >
+        <select class="select w-full" formControlName="status" readonly>
           <option disabled selected>Seleccionar estado</option>
           <option value="IN_PROGRESS">En curso</option>
           <option value="PENDING">En espera</option>
@@ -176,89 +119,58 @@
         </select>
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-stethoscope mr-2"></i> Fecha de ingreso
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-days text-muted"></i>Fecha de ingreso
         </label>
         <input
           type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 cursor-not-allowed"
-          [value]="
-            serviceInterment.intermentGetByID()!.Diagnosis[0]?.date
-              | date : 'dd/MM/yyyy'
-          "
+          class="input w-full bg-neutral-soft"
+          [value]="serviceInterment.intermentGetByID()!.Diagnosis[0]?.date | date : 'dd/MM/yyyy'"
         />
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-stethoscope mr-2"></i> Fecha de egreso
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-days text-muted"></i>Fecha de egreso
         </label>
         <input
           type="text"
           readonly
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 cursor-not-allowed"
+          class="input w-full bg-neutral-soft"
           formControlName="dischargeDate"
-          [value]="
-            serviceInterment.intermentGetByID()!.dischargeDate
-              | date : 'dd/MM/yyyy'
-          "
+          [value]="serviceInterment.intermentGetByID()!.dischargeDate | date : 'dd/MM/yyyy'"
         />
       </div>
 
       @if ( isVisibleButtonInterments() ) {
-      <div class="w-full my-2 col-span-2 flex justify-end items-center">
-        <button class="btn btn-neutral" type="submit">
-          Editar internación
-        </button>
+      <div class="w-full my-2 sm:col-span-2 flex justify-end items-center">
+        <button class="btn btn-primary" type="submit">Editar internación</button>
       </div>
       }
     </form>
+  </div>
+  } @else {
 
-    <form
-      class="form-control grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-6 mt-3 mb-2 sm:mt-6 sm:mb-4"
-      [formGroup]="formDiagnosis"
-      (ngSubmit)="onSubmitDiagnosis()"
-    >
-      <div class="form-control col-span-2 my-2">
-        <label class="label">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-circle-check mr-2"></i>Informacion de la
-            internación
-          </span>
+  <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+    <form class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6" [formGroup]="formDiagnosis" (ngSubmit)="onSubmitDiagnosis()">
+      <h2 class="font-display font-semibold text-base text-base-content sm:col-span-2">
+        <i class="fa-solid fa-circle-check text-primary mr-2"></i>Información de la internación
+      </h2>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-stethoscope text-muted"></i>Código de diagnóstico
         </label>
+        <input type="text" class="input w-full" formControlName="code" />
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-stethoscope mr-2"></i> Código de diagnóstico
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-stethoscope text-muted"></i>Categoría
         </label>
-        <input
-          type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 focus:outline-primary cursor-pointer"
-          formControlName="code"
-        />
-      </div>
-
-      <div class="form-control flex flex-col">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-stethoscope mr-2"></i> Categoria
-          </span>
-        </label>
-        <select
-          class="select select-bordered w-full focus:outline-primary cursor-pointer"
-          name="category"
-          id="category"
-          formControlName="category"
-        >
-          <option disabled selected>Seleccionar categoria</option>
+        <select class="select w-full" name="category" id="category" formControlName="category">
+          <option disabled selected>Seleccionar categoría</option>
           <option value="ADMISSION">Ingreso</option>
           <option value="SECONDARY">Secundario</option>
           <option value="COMPLICATION">Complicación</option>
@@ -267,134 +179,80 @@
         </select>
       </div>
 
-      <div class="form-control">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-stethoscope mr-2"></i> Fecha de ingreso
-          </span>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-days text-muted"></i>Fecha de ingreso
         </label>
         <input
           type="text"
-          class="input input-bordered w-full bg-base-100 focus:ring-accent/30 cursor-not-allowed"
-          [value]="
-            serviceInterment.intermentGetByID()!.Diagnosis[0]?.date
-              | date : 'dd/MM/yyyy'
-          "
+          class="input w-full bg-neutral-soft"
+          [value]="serviceInterment.intermentGetByID()!.Diagnosis[0]?.date | date : 'dd/MM/yyyy'"
           readonly
         />
       </div>
 
-      <div class="form-control col-span-2">
-        <label class="label text-sm sm:text-base">
-          <span class="label-text text-base-content font-medium mb-2">
-            <i class="fa-solid fa-stethoscope mr-2"></i> Diagnostico
-          </span>
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
+          <i class="fa-solid fa-stethoscope text-muted"></i>Diagnóstico
         </label>
-        <textarea
-          class="textarea textarea-bordered h-24 w-full focus:outline-primary cursor-pointer"
-          formControlName="description"
-        ></textarea>
+        <textarea class="textarea h-24 w-full" formControlName="description"></textarea>
       </div>
 
       @if ( isVisibleButtonDiagnosis() ) {
-      <div class="w-full my-2 col-span-2 flex justify-end items-center">
-        <button class="btn btn-neutral" type="submit">
-          Editar diagnostico
-        </button>
+      <div class="w-full my-2 sm:col-span-2 flex justify-end items-center">
+        <button class="btn btn-primary" type="submit">Editar diagnóstico</button>
       </div>
       }
     </form>
-    <div class="divider"></div>
   </div>
 
-  <!-- record of diagnosis -->
-
-  <div class="w-full mb-4 sm:mb-0">
-    <div class="flex flex-col sm:flex-row justify-between items-center">
-      <div>
-        <h1
-          class="text-xl sm:text-2xl text-center sm:text-left font-medium mb-4 sm:mb-4"
-        >
-          Historial de diagnósticos de internación
-        </h1>
-      </div>
-      <div class="flex items-center mb-4 sm:mb-0">
-        <button
-          (click)="isOpenModalAddDiagnosis.set(true)"
-          class="btn btn-primary btn-sm sm:btn-md"
-        >
-          Agregar diagnóstico
-        </button>
-      </div>
+  <div class="w-full">
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+      <h2 class="font-display font-semibold text-lg text-base-content text-center sm:text-left">
+        Historial de diagnósticos de internación
+      </h2>
+      <button (click)="isOpenModalAddDiagnosis.set(true)" class="btn btn-primary btn-sm sm:btn-md">
+        <i class="fa-solid fa-plus mr-1"></i>
+        Agregar diagnóstico
+      </button>
     </div>
-    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-      @for (diagnosi of serviceInterment.intermentGetByID()!.Diagnosis; track
-      $index) {
-      <div
-        class="w-full rounded-2xl p-4 my-0 sm:my-2 border border-base-200 shadow-md bg-base-100"
-      >
-        <div class="flex justify-between items-center mb-2">
-          <div class="flex items-center">
-            <div
-              class="badge badge-primary badge-sm sm:badge-md flex items-center max-w-[210px] sm:max-w-fit overflow-x-auto whitespace-nowrap"
-            >
-              <i class="fa-solid fa-user mr-1"></i>
-              {{ serviceInterment.intermentGetByID()!.patient.name }}
-              {{ serviceInterment.intermentGetByID()!.patient.last_name }}
-            </div>
-          </div>
-          <div class="flex items-center">
-            <p class="text-xs sm:text-sm text-base-content/60">
-              {{ diagnosi.date | date : "dd/MM/yyyy:HH:mm" }}
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center my-3 sm:my-0">
-          <p class="text-xs sm:text-sm text-base-content/80 font-sans">
-            {{ diagnosi.description }}
+
+    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+      @for (diagnosi of serviceInterment.intermentGetByID()!.Diagnosis; track $index) {
+      <div class="bg-base-100 border border-line rounded-box p-4">
+        <div class="flex justify-between items-center mb-2 gap-2">
+          <span class="badge badge-soft badge-primary flex items-center max-w-[210px] sm:max-w-fit overflow-x-auto whitespace-nowrap">
+            <i class="fa-solid fa-user mr-1"></i>
+            {{ serviceInterment.intermentGetByID()!.patient.name }}
+            {{ serviceInterment.intermentGetByID()!.patient.last_name }}
+          </span>
+          <p class="text-xs text-muted font-mono shrink-0">
+            {{ diagnosi.date | date : "dd/MM/yyyy:HH:mm" }}
           </p>
         </div>
 
+        <p class="text-sm text-base-content font-sans my-3">
+          {{ diagnosi.description }}
+        </p>
+
         <div class="flex justify-between items-center mt-2">
-          <div class="badge badge-sm sm:badge-md">
-            <a
-              [routerLink]="['/doctors/detail']"
-              [queryParams]="{
-                id: serviceInterment.intermentGetByID()!.doctor?.id
-              }"
-              class="cursor-pointer"
-            >
-              <i class="fa-solid fa-user-doctor"></i>
-              {{ serviceInterment.intermentGetByID()!.doctor?.auth?.full_name }}
-            </a>
-          </div>
-          <div>
-            <div
-              class="badge badge-sm sm:badge-md"
-              [class.badge-primary]="diagnosi.category === 'ADMISSION'"
-              [class.badge-secondary]="diagnosi.category === 'SECONDARY'"
-              [class.badge-accent]="diagnosi.category === 'COMPLICATION'"
-              [class.badge-info]="diagnosi.category === 'COMORBIDITY'"
-              [class.badge-success]="diagnosi.category === 'DISCHARGE'"
-            >
-              {{
-                diagnosi.category === "ADMISSION"
-                  ? "Ingreso"
-                  : diagnosi.category === "SECONDARY"
-                  ? "Secundario"
-                  : diagnosi.category === "COMPLICATION"
-                  ? "Complicación"
-                  : diagnosi.category === "COMORBIDITY"
-                  ? "Comorbilidad"
-                  : "Alta"
-              }}
-            </div>
-          </div>
+          <a
+            [routerLink]="['/doctors/detail']"
+            [queryParams]="{ id: serviceInterment.intermentGetByID()!.doctor?.id }"
+            class="text-sm text-secondary font-medium hover:underline flex items-center gap-1"
+          >
+            <i class="fa-solid fa-user-doctor"></i>
+            {{ serviceInterment.intermentGetByID()!.doctor?.auth?.full_name }}
+          </a>
+          <span class="badge badge-soft badge-neutral">
+            {{ getCategoryLabel(diagnosi.category) }}
+          </span>
         </div>
       </div>
       }
     </div>
   </div>
+  }
 
   <toast-component [toast]="toastStatusCode()" />
 

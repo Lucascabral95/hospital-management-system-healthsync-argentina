@@ -9,10 +9,11 @@ import { ServiceIntermnentService } from '../../../../interment/service/service-
 import { HttpErrorResponse } from '@angular/common/http';
 import { CreateDiagnosisDto } from '../../../interfaces/medical-records/create-diagnosis.interface';
 import { ServiceDoctor } from '../../../../doctors/service/service-doctor.service';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'modal-create-diagnosis-component',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-diagnosis-component.component.html',
 })
 export class ModalCreateDiagnosisComponentComponent {

@@ -2,10 +2,11 @@ import { Component, inject, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import ServiceAuth from '../../../../auth/service/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'modal-create-doctor',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-doctor.component.html',
 })
 export default class ModalCreateDoctorComponent {

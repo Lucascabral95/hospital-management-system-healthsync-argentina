@@ -1,0 +1,8 @@
+<button
+  type="button"
+  class="md:hidden fixed bottom-20 right-4 w-14 h-14 rounded-full bg-primary text-primary-content shadow-lg flex items-center justify-center text-xl z-40"
+  [attr.aria-label]="ariaLabel()"
+  (click)="clicked.emit()"
+>
+  <i class="fa-solid" [class]="icon()"></i>
+</button>

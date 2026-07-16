@@ -4,10 +4,18 @@ import { HttpErrorResponse } from '@angular/common/http';
 import TableAppointmentComponent from "../../components/table-appointments/table-appointment/table-appointment.component";
 import ErrorRequestComponentComponent from "../../../shared/components/errors/error-request-component/error-request-component.component";
 import { CreateAppointmentComponentComponent } from "../../components/create-appointment-component/create-appointment-component/create-appointment-component.component";
+import { UiStatCardComponent } from '../../../shared/components/ui/stat-card/stat-card.component';
+import { UiCardComponent } from '../../../shared/components/ui/card/card.component';
 
 @Component({
   selector: 'app-app-appointments',
-  imports: [TableAppointmentComponent, ErrorRequestComponentComponent, CreateAppointmentComponentComponent],
+  imports: [
+    TableAppointmentComponent,
+    ErrorRequestComponentComponent,
+    CreateAppointmentComponentComponent,
+    UiStatCardComponent,
+    UiCardComponent,
+  ],
   templateUrl: './app-appointments.component.html',
 })
 export default class AppAppointmentsComponent {

@@ -6,13 +6,16 @@ const intermentRoutes: Routes = [
   {
     path: '',
     component: IntermentAppComponent,
+    data: { title: 'Internaciones', headerMode: 'top' },
   }, {
     path: 'detail',
     component: IntermentDetailComponent,
+    data: { title: 'Detalle de internación', headerMode: 'detail' },
     children: [
       {
         path: ':id',
-        loadChildren: () => import('./pages/interment-detail/interment-detail.component')
+        loadChildren: () => import('./pages/interment-detail/interment-detail.component'),
+        data: { title: 'Detalle de internación', headerMode: 'detail' },
       },
     ]
   }, {

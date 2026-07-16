@@ -1,0 +1,50 @@
+<section class="w-full flex flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <div class="w-1 h-8 bg-primary rounded-full hidden sm:block"></div>
+    <h2 class="font-display font-bold text-primary text-2xl sm:text-3xl">Citas médicas</h2>
+  </div>
+
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <label class="input w-full sm:w-72">
+      <i class="fa-solid fa-magnifying-glass text-muted"></i>
+      <input
+        type="search"
+        class="grow"
+        placeholder="Buscar por paciente o DNI…"
+        #txt
+        [value]="searchTerm()"
+        (input)="onSearch(txt.value)"
+      />
+    </label>
+
+    <ui-filter-chips [options]="statusOptions" [(value)]="statusFilter" />
+  </div>
+
+  @if (paginatedAppointments().length === 0) {
+    <div class="flex flex-col items-center justify-center p-12 text-center bg-base-100 border border-line rounded-box">
+      <div class="bg-neutral-soft p-4 rounded-full mb-4">
+        <i class="fa-solid fa-calendar-xmark text-muted text-2xl"></i>
+      </div>
+      <h3 class="font-sans font-medium text-base-content mb-2">No se encontraron citas</h3>
+      <p class="text-sm text-muted max-w-sm">
+        Probá con otro nombre, DNI o cambiá el filtro de estado.
+      </p>
+    </div>
+  } @else {
+    <app-table-appointment [appointments]="paginatedAppointments()" />
+
+    <div class="flex items-center justify-between text-sm text-muted">
+      <span>{{ filteredAppointments().length }} citas encontradas</span>
+
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm btn-ghost" [disabled]="page() === 1" (click)="previousPage()">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <span class="font-sans">{{ page() }} / {{ totalPages() }}</span>
+        <button class="btn btn-sm btn-ghost" [disabled]="page() === totalPages()" (click)="nextPage()">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  }
+</section>

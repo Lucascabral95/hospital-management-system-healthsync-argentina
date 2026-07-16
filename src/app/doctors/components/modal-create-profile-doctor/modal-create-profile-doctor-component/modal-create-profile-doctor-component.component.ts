@@ -2,10 +2,11 @@ import { Component, effect, inject, input, output, signal } from '@angular/core'
 import { ServiceDoctor } from '../../../service/service-doctor.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'modal-create-profile-doctor-component',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-profile-doctor-component.component.html',
 })
 export default class ModalCreateProfileDoctorComponentComponent {

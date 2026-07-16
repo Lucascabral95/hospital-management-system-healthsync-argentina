@@ -4,10 +4,11 @@ import { PatientsService } from '../../../service/patients-service.service';
 import { CreatePatientsDTO } from '../../../interfaces/patients-create.interface';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Gender } from '../../../interfaces/patients-get.interface';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'modal-create-patients-component',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-patients-component.component.html',
 })
 export class ModalCreatePatientsComponentComponent {

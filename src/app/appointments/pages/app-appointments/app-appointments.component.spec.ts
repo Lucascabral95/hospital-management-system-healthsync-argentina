@@ -91,7 +91,7 @@ describe('AppAppointmentsComponent (shallow)', () => {
     fixture.detectChanges();
 
     const statValues = fixture.debugElement
-      .queryAll(By.css('.stat-value'))
+      .queryAll(By.css('.card-value'))
       .map(de => textContent(de.nativeElement as HTMLElement));
 
     expect(statValues[0]).toBe('2');
@@ -110,9 +110,10 @@ describe('AppAppointmentsComponent (shallow)', () => {
     fixture.detectChanges();
 
     const statValues = fixture.debugElement
-      .queryAll(By.css('.stat-value'))
+      .queryAll(By.css('.card-value'))
       .map(de => textContent(de.nativeElement as HTMLElement));
 
+    expect(statValues.length).toBeGreaterThan(0);
     expect(statValues.every(t => t.startsWith('⚠️ Offline'))).toBeTrue();
 
     expect(fixture.nativeElement.querySelector('error-request-component')).toBeTruthy();
@@ -130,7 +131,7 @@ describe('AppAppointmentsComponent (shallow)', () => {
     tick();
     fixture.detectChanges();
 
-    const headings = fixture.debugElement.queryAll(By.css('h2.text-primary'));
+    const headings = fixture.debugElement.queryAll(By.css('h2'));
     const targetH2 = headings.find(h =>
       textContent(h.nativeElement as HTMLElement).includes('Último paciente llamado')
     );

@@ -1,0 +1,48 @@
+<header
+  class="md:hidden sticky top-0 z-30 bg-base-100/95 backdrop-blur border-b border-line px-4 py-3 flex items-center justify-between"
+>
+  @if (mode() === 'detail') {
+    <div class="flex items-center gap-3 min-w-0">
+      <button
+        type="button"
+        class="btn btn-circle btn-ghost btn-sm"
+        aria-label="Volver"
+        (click)="goBack()"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <h1 class="font-display font-semibold text-base-content truncate">{{ title() }}</h1>
+    </div>
+  } @else {
+    <a routerLink="/" class="flex items-center gap-2">
+      <span class="text-primary text-xl">
+        <i class="fa-solid fa-hospital"></i>
+      </span>
+      <h1 class="font-display font-bold text-primary text-lg">HealthSync</h1>
+    </a>
+  }
+
+  <div class="flex items-center gap-1">
+    <button
+      type="button"
+      class="btn btn-circle btn-ghost btn-sm"
+      aria-label="Buscar"
+      (click)="openSearch.emit()"
+    >
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-circle btn-ghost btn-sm"
+      aria-label="Cambiar tema"
+      (click)="toggleDarkMode.emit()"
+    >
+      @if (!darkMode()) {
+        <i class="fa-solid fa-moon"></i>
+      } @else {
+        <i class="fa-regular fa-sun"></i>
+      }
+    </button>
+  </div>
+</header>

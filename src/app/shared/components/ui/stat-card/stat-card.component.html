@@ -1,0 +1,7 @@
+<div class="bg-base-100 border border-line rounded-box p-4 flex flex-col gap-1">
+  <span class="text-sm text-muted font-sans">{{ label() }}</span>
+  <span class="card-value text-2xl font-display font-bold text-base-content">{{ value() }}</span>
+  @if (deltaLabel()) {
+    <span class="stat-delta text-xs font-sans font-medium" [class]="deltaClass()">{{ deltaLabel() }}</span>
+  }
+</div>

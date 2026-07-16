@@ -9,10 +9,19 @@ import ServiceAuth from '../../../auth/service/auth.service';
 import { ModalCrudComponentComponent } from '../../components/modal-patch-doctor-component/modal-patch-doctor-component.component';
 import { MedicalRecordsDoctorComponentComponent } from "../../components/medical-records-doctor/medical-records-doctor-component/medical-records-doctor-component.component";
 import ErrorRequestComponentComponent from "../../../shared/components/errors/error-request-component/error-request-component.component";
+import TextUtils from '../../../shared/utils/text-utils';
+import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.component';
+import { UiSegmentedControlComponent, SegmentedOption } from '../../../shared/components/ui/segmented-control/segmented-control.component';
 
 @Component({
   selector: 'app-doctor-detail-component',
-  imports: [ModalCrudComponentComponent, MedicalRecordsDoctorComponentComponent, ErrorRequestComponentComponent],
+  imports: [
+    ModalCrudComponentComponent,
+    MedicalRecordsDoctorComponentComponent,
+    ErrorRequestComponentComponent,
+    UiAvatarComponent,
+    UiSegmentedControlComponent,
+  ],
   templateUrl: './doctor-detail-component.component.html',
 })
 export default class DoctorDetailComponentComponent {
@@ -20,6 +29,14 @@ export default class DoctorDetailComponentComponent {
   router = inject(Router)
   route = inject(ActivatedRoute)
   authService = inject(ServiceAuth)
+
+  getInitials = TextUtils.getInitials;
+
+  tabOptions: SegmentedOption[] = [
+    { label: 'Información', value: 'info' },
+    { label: 'Historial médico', value: 'history' },
+  ];
+  activeTab = signal<string>('info');
 
   isOpenModal = signal<boolean>(false)
 

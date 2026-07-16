@@ -6,10 +6,11 @@ import { PatientsService } from '../../../../patients/service/patients-service.s
 import { Specialties } from '../../../interfaces/specialties.enum';
 import { GetDataPatientAppointmentDto } from '../../../interfaces/get-patient-appointment.interface';
 import { HttpErrorResponse } from '@angular/common/http';
+import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
   selector: 'create-appointment-component',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './create-appointment-component.component.html',
 })
 export class CreateAppointmentComponentComponent {
