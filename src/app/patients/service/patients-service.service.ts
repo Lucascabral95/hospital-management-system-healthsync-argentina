@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 import { GetPatients } from '../interfaces/patients-get.interface';
 import { UpdatePatientsDTO } from '../interfaces/patients-update.interface';
 import { PatientsByIDDto } from '../interfaces/patients-by-id.interface';

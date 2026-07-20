@@ -6,7 +6,7 @@ import FormUtils from '../../../shared/utils/form-utils';
 import { LoginDto, } from '../../interfaces';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastComponentComponent } from "../../../shared/components/errors/toast-component/toast-component.component";
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../../environments/environment';
 
 const TOKEN_LS_KEY = environment.localStorage;
 

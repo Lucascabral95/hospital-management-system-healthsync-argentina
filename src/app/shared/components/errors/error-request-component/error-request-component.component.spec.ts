@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import ErrorRequestComponentComponent from './error-request-component.component';
 import { provideRouter } from '@angular/router';
-import { environment } from '../../../../../environments/environment.development';
+import { environment } from '../../../../../environments/environment';
 
 describe('ErrorRequestComponentComponent', () => {
   let component: ErrorRequestComponentComponent;

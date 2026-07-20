@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 import { GetAppointmentsDto, Patient } from '../interfaces/get-appointments.interface';
 import { CreateAppointmentDto } from '../interfaces/create-appointment.interface';
 import { io } from 'socket.io-client';
@@ -11,8 +11,7 @@ import { Specialties } from '../interfaces/specialties.enum';
 export default class ServiceAppointments {
   http = inject(HttpClient)
   private patientsService = inject(PatientsService)
-  // private socket = io(environment.webSocketUrl);
-  private socket = io('wss://hospital-management-system-1-0-0.onrender.com', {
+  private socket = io(environment.webSocketUrl, {
     withCredentials: true,
     transports: ['websocket'],
   });
@@ -41,6 +40,9 @@ export default class ServiceAppointments {
     });
 
     this.socket.on('createdAppointments', (newAppointment: GetAppointmentsDto) => {
+      // Anonymous users (public patient page) can't call the protected /patients/:id endpoint.
+      if (!localStorage.getItem(environment.localStorage)) return;
+
       this.patientsService.getPatientsById(newAppointment.patientsId).subscribe({
         next: (res) => {
           this.appointmentsWebSocket.update(appointment => {

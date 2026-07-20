@@ -2,6 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import IntermentAppComponent from './interment-app.component';
 import { ServiceIntermnentService } from '../../service/service-intermnent.service';
 import { PatientsService } from '../../../patients/service/patients-service.service';
+import { ServiceDoctor } from '../../../doctors/service/service-doctor.service';
 import { Router, ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, of } from 'rxjs';
@@ -19,6 +20,10 @@ describe('IntermentAppComponent', () => {
 
   let patientsServiceMock: {
     getPatientsWithoutCache: jasmine.Spy;
+  };
+
+  let serviceDoctorMock: {
+    getDoctorsWithSelect: jasmine.Spy;
   };
 
   const queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
@@ -95,11 +100,18 @@ describe('IntermentAppComponent', () => {
         .and.returnValue(of({ data: [] })),
     };
 
+    serviceDoctorMock = {
+      getDoctorsWithSelect: jasmine
+        .createSpy('getDoctorsWithSelect')
+        .and.returnValue(of([])),
+    };
+
     await TestBed.configureTestingModule({
       imports: [IntermentAppComponent, RouterTestingModule],
       providers: [
         { provide: ServiceIntermnentService, useValue: serviceIntermentMock },
         { provide: PatientsService, useValue: patientsServiceMock },
+        { provide: ServiceDoctor, useValue: serviceDoctorMock },
         { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMap$.asObservable() } },
       ],
     }).compileComponents();

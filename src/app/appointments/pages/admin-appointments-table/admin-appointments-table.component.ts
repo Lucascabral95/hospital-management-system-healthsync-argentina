@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import ServiceAppointments from '../../service/appointments-service.service';
 import TableAppointmentComponent from '../../components/table-appointments/table-appointment/table-appointment.component';
 import { UiFilterChipsComponent, FilterChipOption } from '../../../shared/components/ui/filter-chips/filter-chips.component';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-admin-appointments-table',

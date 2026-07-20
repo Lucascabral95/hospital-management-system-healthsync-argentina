@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet, Data } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import ServiceAuth from '../../../auth/service/auth.service';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../../environments/environment';
 import ModalSearchComponentComponent from '../../../shared/components/modal-search/modal-search-component/modal-search-component.component';
 import { SidebarNavComponent } from '../../components/shell/sidebar-nav/sidebar-nav.component';
 import { MobileHeaderComponent } from '../../components/shell/mobile-header/mobile-header.component';
@@ -61,7 +61,7 @@ export class AppDashboardComponent {
     while (current.firstChild) {
       current = current.firstChild;
     }
-    return current.snapshot.data;
+    return current.snapshot?.data ?? {};
   }
 
   toggleDarkMode() {

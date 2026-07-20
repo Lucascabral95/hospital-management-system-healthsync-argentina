@@ -1,4 +1,4 @@
-export type IntermentsStatus = "PENDING" | "IN_PROGRESS" | "COMPLETE";
+export type IntermentsStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED";
 
 export interface FilterTypesInterments {
   label: string,

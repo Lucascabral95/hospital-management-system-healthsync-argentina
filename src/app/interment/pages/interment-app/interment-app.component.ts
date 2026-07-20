@@ -12,6 +12,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastComponentComponent } from "../../../shared/components/errors/toast-component/toast-component.component";
 import { PatientsService } from '../../../patients/service/patients-service.service';
 import { DataPatient } from '../../../patients/interfaces/patients-get.interface';
+import { ServiceDoctor } from '../../../doctors/service/service-doctor.service';
+import { GetDoctorsSelectDto } from '../../../doctors/interfaces/medical-records/select-doctors.interface';
 import { Category, CreateIntermentDto } from '../../interfaces/create-interment.interface';
 import { Status } from '../../interfaces/update-interment.interface';
 import TextUtils from '../../../shared/utils/text-utils';
@@ -54,6 +56,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default class IntermentAppComponent {
   serviceInterment = inject(ServiceIntermnentService)
   servicePatients = inject(PatientsService)
+  serviceDoctor = inject(ServiceDoctor)
   errorsInterments = signal<ExceptionError>({
     status: 0,
     message: ''
@@ -144,6 +147,7 @@ export default class IntermentAppComponent {
   closeModal = signal<boolean>(false)
   toastStatusCode = signal<{ message: string, codeStatus: number }>({ message: '', codeStatus: 0 })
   patients = signal<DataPatient[] | null>(null)
+  doctors = signal<GetDoctorsSelectDto[] | null>(null)
 
   constructor() {
     this.servicePatients.getPatientsWithoutCache().subscribe({
@@ -151,12 +155,24 @@ export default class IntermentAppComponent {
         this.patients.set(res.data)
       }
     })
+
+    this.serviceDoctor.getDoctorsWithSelect().subscribe({
+      next: (res) => {
+        this.doctors.set(res)
+      }
+    })
+  }
+
+  private generateIntermentCode(): string {
+    const random = Math.random().toString(36).slice(2, 8).toUpperCase();
+    return `INT-${random}`;
   }
 
   myForm = this.fb.group({
     patientId: ['', Validators.required],
+    doctorId: ['', Validators.required],
     status: ['', Validators.required],
-    code: ['', Validators.required],
+    code: [{ value: this.generateIntermentCode(), disabled: true }],
     category: ['', Validators.required],
     description: ['', Validators.required],
   })
@@ -164,7 +180,7 @@ export default class IntermentAppComponent {
   addIntermentSubmit() {
     if (this.myForm.valid) {
       const createIntermentDto: CreateIntermentDto = {
-        doctorId: 1,   /// a modicar!!!!
+        doctorId: Number(this.myForm.get('doctorId')?.value),
         patientId: Number(this.myForm.get('patientId')?.value),
         status: this.myForm.get('status')?.value as Status,
         diagnosis: [{
@@ -178,6 +194,7 @@ export default class IntermentAppComponent {
         next: () => {
           this.toastStatusCode.set({ message: 'Internación creada', codeStatus: 200 });
           this.myForm.reset();
+          this.myForm.get('code')?.setValue(this.generateIntermentCode());
           this.closeModal.set(false);
           setTimeout(() => this.toastStatusCode.set({ message: '', codeStatus: 0 }), 2000);
           setTimeout(() => location.reload(), 1800);

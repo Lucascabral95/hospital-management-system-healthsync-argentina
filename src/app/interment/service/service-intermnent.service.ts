@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 import { GetInterments } from '../interfaces/interments.interface';
 import { catchError, Observable, of, tap, throwError } from 'rxjs';
 import { FilterTypesInterments } from '../interfaces/interments-status.interface';
@@ -47,7 +47,7 @@ export class ServiceIntermnentService {
   filterStatus: FilterTypesInterments[] = [
     {
       label: 'Finalizado',
-      status: 'COMPLETE'
+      status: 'COMPLETED'
     }, {
       label: 'En espera',
       status: 'PENDING'

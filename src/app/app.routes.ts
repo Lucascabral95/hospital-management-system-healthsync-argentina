@@ -1,14 +1,12 @@
 import { Routes } from '@angular/router';
 import { AppDashboardComponent } from './dashboard/pages/app-dashboard/app-dashboard.component';
 import { IsAdmissionGuard } from './auth/guards/not-autheticated.guard';
-import { authGuard } from './auth/guards/not-autheticated-auth.guard';
 import PatientAppointmentComponent from './appointments/pages/patient-appointment/patient-appointment/patient-appointment.component';
 
 export const routes: Routes = [
   {
     path: 'auth',
     loadChildren: () => import('./auth/auth.routes'),
-    canActivate: [authGuard],
   },
   {
     path: 'appointments/patient',

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 import { DataPatient, Gender, GetPatients } from '../../patients/interfaces/patients-get.interface';
 import { PatientsByIDDto } from '../../patients/interfaces/patients-by-id.interface';
 import { PatientsService } from '../../patients/service/patients-service.service';

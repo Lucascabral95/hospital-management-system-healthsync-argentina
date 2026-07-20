@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
 import { JWTPayload } from '../../admin/interfaces/jwt-payload.interface';
 import { HttpClient } from '@angular/common/http';

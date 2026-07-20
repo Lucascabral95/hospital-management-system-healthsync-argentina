@@ -30,9 +30,16 @@ export default class PatientAppointmentComponent {
 
   constructor() {
     effect(() => {
-      const myDni = this.dni();
+      const myDni = this.dni().trim();
       this.errors.set(null);
       this.dataPatient.set(null);
+
+      // Don't hit the API until a DNI was actually typed (avoids a request with empty DNI on init/reset).
+      if (!myDni) {
+        this.loading.set(false);
+        return;
+      }
+
       this.loading.set(true);
 
       this.servicePatient.getDataPatientForAppointment(myDni).subscribe({
