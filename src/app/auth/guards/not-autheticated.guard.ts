@@ -5,6 +5,7 @@ import {
   Router,
   RouterStateSnapshot,
 } from '@angular/router';
+import { map } from 'rxjs';
 import ServiceAuth from '../service/auth.service';
 
 export const IsAdmissionGuard: CanActivateFn = (
@@ -14,10 +15,14 @@ export const IsAdmissionGuard: CanActivateFn = (
   const router = inject(Router);
   const authService = inject(ServiceAuth);
 
-  if (!authService.IsAuthenticated()) {
-    router.navigate(['/auth']);
-    return true;
-  }
+  return authService.ensureSession().pipe(
+    map((hasSession) => {
+      if (!hasSession) {
+        router.navigate(['/auth']);
+        return false;
+      }
 
-  return true;
+      return true;
+    }),
+  );
 };

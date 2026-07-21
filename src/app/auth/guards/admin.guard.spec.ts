@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { firstValueFrom, of } from 'rxjs';
 import { adminGuard } from './admin.guard';
 import ServiceAuth from '../service/auth.service';
 
@@ -12,7 +13,7 @@ describe('adminGuard', () => {
 
   beforeEach(() => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    authServiceSpy = jasmine.createSpyObj('ServiceAuth', ['IsAuthenticated', 'rolePersonal']);
+    authServiceSpy = jasmine.createSpyObj('ServiceAuth', ['ensureSession', 'rolePersonal']);
 
     TestBed.configureTestingModule({
       providers: [
@@ -22,30 +23,30 @@ describe('adminGuard', () => {
     });
   });
 
-  it('should block anonymous users and redirect to /auth', () => {
-    authServiceSpy.IsAuthenticated.and.returnValue(false);
+  it('should block anonymous users and redirect to /auth', async () => {
+    authServiceSpy.ensureSession.and.returnValue(of(false));
 
-    const result = executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    const result = await firstValueFrom(executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as any);
 
     expect(result).toBeFalse();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth']);
   });
 
-  it('should block authenticated non-admin users and redirect to /patients', () => {
-    authServiceSpy.IsAuthenticated.and.returnValue(true);
+  it('should block authenticated non-admin users and redirect to /patients', async () => {
+    authServiceSpy.ensureSession.and.returnValue(of(true));
     authServiceSpy.rolePersonal.and.returnValue('DOCTOR');
 
-    const result = executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    const result = await firstValueFrom(executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as any);
 
     expect(result).toBeFalse();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/patients']);
   });
 
-  it('should allow access to authenticated admins', () => {
-    authServiceSpy.IsAuthenticated.and.returnValue(true);
+  it('should allow access to authenticated admins', async () => {
+    authServiceSpy.ensureSession.and.returnValue(of(true));
     authServiceSpy.rolePersonal.and.returnValue('ADMIN');
 
-    const result = executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    const result = await firstValueFrom(executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as any);
 
     expect(result).toBeTrue();
     expect(routerSpy.navigate).not.toHaveBeenCalled();

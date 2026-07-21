@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { firstValueFrom, of } from 'rxjs';
 import { IsAdmissionGuard } from './not-autheticated.guard';
 import ServiceAuth from '../service/auth.service';
 
@@ -12,7 +13,7 @@ describe('IsAdmissionGuard', () => {
 
   beforeEach(() => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    authServiceSpy = jasmine.createSpyObj('ServiceAuth', ['IsAuthenticated']);
+    authServiceSpy = jasmine.createSpyObj('ServiceAuth', ['ensureSession']);
 
     TestBed.configureTestingModule({
       providers: [
@@ -22,21 +23,21 @@ describe('IsAdmissionGuard', () => {
     });
   });
 
-  it('should allow access if user is authenticated', () => {
-    authServiceSpy.IsAuthenticated.and.returnValue(true);
+  it('should allow access if there is a session', async () => {
+    authServiceSpy.ensureSession.and.returnValue(of(true));
 
-    const result = executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    const result = await firstValueFrom(executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as any);
 
     expect(result).toBeTrue();
     expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
 
-  it('should navigate to /auth if user is NOT authenticated', () => {
-    authServiceSpy.IsAuthenticated.and.returnValue(false);
+  it('should navigate to /auth and block access if there is no session', async () => {
+    authServiceSpy.ensureSession.and.returnValue(of(false));
 
-    const result = executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    const result = await firstValueFrom(executeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as any);
 
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth']);
-    expect(result).toBeTrue();
+    expect(result).toBeFalse();
   });
 });

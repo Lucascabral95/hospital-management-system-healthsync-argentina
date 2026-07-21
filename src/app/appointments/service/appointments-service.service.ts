@@ -1,12 +1,13 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, skip } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DoctorForSpecialtyDto, GetAppointmentsDto, Patient } from '../interfaces/get-appointments.interface';
 import { CreateAppointmentDto } from '../interfaces/create-appointment.interface';
 import { io } from 'socket.io-client';
 import { PatientsService } from '../../patients/service/patients-service.service';
 import { Specialties } from '../interfaces/specialties.enum';
+import ServiceAuth from '../../auth/service/auth.service';
 
 const URL = environment.url_project;
 
@@ -14,12 +15,13 @@ const URL = environment.url_project;
 export default class ServiceAppointments {
   http = inject(HttpClient)
   private patientsService = inject(PatientsService)
+  private authService = inject(ServiceAuth)
   private socket = io(environment.webSocketUrl, {
     withCredentials: true,
     transports: ['websocket'],
-    auth: {
-      token: localStorage.getItem(environment.localStorage) ?? undefined,
-    },
+    // Callback en vez de un valor estático: socket.io lo reevalúa en cada (re)conexión, así que
+    // levanta el token vigente incluso después de que el interceptor lo haya rotado.
+    auth: (cb) => cb({ token: this.authService.getTokenJwt() ?? undefined }),
   });
 
   appointmentsWebSocket = signal<GetAppointmentsDto[]>([])
@@ -27,6 +29,12 @@ export default class ServiceAppointments {
   socketError = signal<string | null>(null)
 
   constructor() {
+    // skip(1): el primer valor es el token ya usado para conectar; sólo nos interesan las rotaciones.
+    this.authService.tokenChanged$.pipe(skip(1)).subscribe(() => {
+      this.socket.disconnect();
+      this.socket.connect();
+    });
+
     this.socket.on('connect_error', () => {
       this.socketError.set('Error de conexión con el servidor. Intentá más tarde.');
     });

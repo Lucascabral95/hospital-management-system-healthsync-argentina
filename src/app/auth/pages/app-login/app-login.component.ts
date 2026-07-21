@@ -6,9 +6,6 @@ import FormUtils from '../../../shared/utils/form-utils';
 import { LoginDto, } from '../../interfaces';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastComponentComponent } from "../../../shared/components/errors/toast-component/toast-component.component";
-import { environment } from '../../../../environments/environment';
-
-const TOKEN_LS_KEY = environment.localStorage;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,7 +40,6 @@ export default class AppLoginComponent {
         next: (res: any) => {
           this.loadingRequest.set(false)
           this.toastStatusCode.set({ message: res.message, codeStatus: 200 })
-          localStorage.setItem(TOKEN_LS_KEY, res.token);
           setTimeout(() => {
             this.toastStatusCode.set({ message: '', codeStatus: 200 })
             this.authService.router.navigate(['/doctors/detail']);
