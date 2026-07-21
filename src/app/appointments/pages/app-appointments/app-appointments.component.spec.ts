@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { of, throwError } from 'rxjs';
 import AppAppointmentsComponent from './app-appointments.component';
 import ServiceAppointments from '../../service/appointments-service.service';
+import { InsightsService } from '../../../insights/service/insights.service';
+import { NoShowRiskItem } from '../../../insights/interfaces/insights.interface';
 
 import TableAppointmentComponent from '../../components/table-appointments/table-appointment/table-appointment.component';
 import ErrorRequestComponentComponent from '../../../shared/components/errors/error-request-component/error-request-component.component';
@@ -14,6 +17,7 @@ type Appointment = { status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED'; patient?: 
 describe('AppAppointmentsComponent (shallow)', () => {
   let fixture: ComponentFixture<AppAppointmentsComponent>;
   let component: AppAppointmentsComponent;
+  let insightsServiceSpy: jasmine.SpyObj<InsightsService>;
 
   const appointmentsSig = signal<Appointment[]>([]);
   const socketErrorSig = signal<string | null>(null);
@@ -24,9 +28,15 @@ describe('AppAppointmentsComponent (shallow)', () => {
   };
 
   beforeEach(async () => {
+    insightsServiceSpy = jasmine.createSpyObj('InsightsService', ['getNoShowRisk']);
+    insightsServiceSpy.getNoShowRisk.and.returnValue(of([]));
+
     await TestBed.configureTestingModule({
       imports: [AppAppointmentsComponent],
-      providers: [{ provide: ServiceAppointments, useValue: serviceMock }],
+      providers: [
+        { provide: ServiceAppointments, useValue: serviceMock },
+        { provide: InsightsService, useValue: insightsServiceSpy },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     })
       .overrideComponent(AppAppointmentsComponent, {
@@ -175,6 +185,40 @@ describe('AppAppointmentsComponent (shallow)', () => {
     expect(wholeText.includes('No hay citas pendientes')).toBeTrue();
     expect(wholeText.includes('No hay pacientes en atención')).toBeTrue();
     expect(wholeText.includes('No hay citas completadas')).toBeTrue();
+    flush();
+  }));
+
+  it('debe cargar el mapa de niveles de riesgo al iniciar', fakeAsync(() => {
+    const riskItems: NoShowRiskItem[] = [
+      {
+        appointmentId: 42,
+        scheduledAt: '2026-07-22T10:00:00.000Z',
+        specialty: 'Clinician',
+        patient: { id: 7, name: 'Ana', lastName: 'Gomez' },
+        doctor: null,
+        stats: { attended: 1, noShows: 2, noShowRate: 66.7 },
+        riskLevel: 'HIGH',
+      },
+    ];
+    insightsServiceSpy.getNoShowRisk.and.returnValue(of(riskItems));
+
+    // Se crea un nuevo componente porque la suscripción ocurre en el constructor.
+    const fixture2 = TestBed.createComponent(AppAppointmentsComponent);
+    fixture2.detectChanges();
+    tick();
+
+    expect(fixture2.componentInstance.riskLevels().get(42)).toBe('HIGH');
+    flush();
+  }));
+
+  it('debe dejar el mapa de riesgo vacío si la carga falla', fakeAsync(() => {
+    insightsServiceSpy.getNoShowRisk.and.returnValue(throwError(() => new Error('fail')));
+
+    const fixture2 = TestBed.createComponent(AppAppointmentsComponent);
+    fixture2.detectChanges();
+    tick();
+
+    expect(fixture2.componentInstance.riskLevels().size).toBe(0);
     flush();
   }));
 });

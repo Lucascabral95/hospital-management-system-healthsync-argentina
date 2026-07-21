@@ -14,6 +14,7 @@ import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import AppAppointmentsComponent from '../../appointments/pages/app-appointments/app-appointments.component';
 import ServiceAppointments from '../../appointments/service/appointments-service.service';
+import { InsightsService } from '../../insights/service/insights.service';
 import { PatientsService } from './patients-service.service';
 import { CreateAppointmentComponentComponent } from '../../appointments/components/create-appointment-component/create-appointment-component/create-appointment-component.component';
 
@@ -26,6 +27,7 @@ describe('AppAppointmentsComponent (con stub de modal)', () => {
   appointmentsMock.specialties.and.returnValue(of([]));
 
   const patientsMock = { getDataPatientForAppointment: jasmine.createSpy().and.returnValue(of({})) };
+  const insightsMock = { getNoShowRisk: jasmine.createSpy().and.returnValue(of([])) };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -39,6 +41,7 @@ describe('AppAppointmentsComponent (con stub de modal)', () => {
 
     TestBed.overrideProvider(ServiceAppointments, { useValue: appointmentsMock });
     TestBed.overrideProvider(PatientsService, { useValue: patientsMock });
+    TestBed.overrideProvider(InsightsService, { useValue: insightsMock });
 
     await TestBed.compileComponents();
 

@@ -6,6 +6,8 @@ import ErrorRequestComponentComponent from "../../../shared/components/errors/er
 import { CreateAppointmentComponentComponent } from "../../components/create-appointment-component/create-appointment-component/create-appointment-component.component";
 import { UiStatCardComponent } from '../../../shared/components/ui/stat-card/stat-card.component';
 import { UiCardComponent } from '../../../shared/components/ui/card/card.component';
+import { InsightsService } from '../../../insights/service/insights.service';
+import { NoShowRiskLevel } from '../../../insights/interfaces/insights.interface';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,8 +23,11 @@ import { UiCardComponent } from '../../../shared/components/ui/card/card.compone
 })
 export default class AppAppointmentsComponent {
   appointmentService = inject(ServiceAppointments);
+  private insightsService = inject(InsightsService);
   loading = signal<boolean>(false)
   errors = signal<HttpErrorResponse | null>(null)
+
+  riskLevels = signal<Map<number, NoShowRiskLevel>>(new Map())
 
   isOpenModalCreateAppointment = signal<boolean>(false)
 
@@ -49,6 +54,15 @@ export default class AppAppointmentsComponent {
         this.loading.set(false);
         this.errors.set(null);
       }
+    });
+
+    this.insightsService.getNoShowRisk().subscribe({
+      next: (items) => {
+        this.riskLevels.set(new Map(items.map((item) => [item.appointmentId, item.riskLevel])));
+      },
+      error: () => {
+        this.riskLevels.set(new Map());
+      },
     });
   }
 }

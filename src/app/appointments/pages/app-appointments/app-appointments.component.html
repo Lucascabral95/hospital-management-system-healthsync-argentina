@@ -98,7 +98,7 @@
             </button>
           </div>
         } @else {
-          <app-table-appointment [appointments]="appointmentsPending()" />
+          <app-table-appointment [appointments]="appointmentsPending()" [riskLevels]="riskLevels()" />
         }
       </ui-card>
 
@@ -130,7 +130,7 @@
             </p>
           </div>
         } @else {
-          <app-table-appointment [appointments]="appointmentsInProgress()" />
+          <app-table-appointment [appointments]="appointmentsInProgress()" [riskLevels]="riskLevels()" />
         }
       </ui-card>
 

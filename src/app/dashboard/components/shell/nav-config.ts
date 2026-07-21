@@ -13,6 +13,7 @@ export const NAV_ADMIN: NavItem[] = [
   { icon: 'fa-solid fa-user-injured', label: 'Pacientes', route: '/patients', showInBottomTab: true, showInMore: false },
   { icon: 'fas fa-bed', label: 'Internación', route: '/interments', showInBottomTab: true, showInMore: false },
   { icon: 'fa-solid fa-calendar-check', label: 'Citas Médicas', route: '/appointments', showInBottomTab: true, showInMore: false },
+  { icon: 'fa-solid fa-chart-line', label: 'Inteligencia', route: '/insights', showInBottomTab: false, showInMore: true },
   { icon: 'fa-solid fa-user', label: 'Mi Perfil', route: '/doctors/detail', showInBottomTab: false, showInMore: true },
 ];
 
@@ -20,6 +21,7 @@ export const NAV_DOCTOR: NavItem[] = [
   { icon: 'fa-solid fa-user-injured', label: 'Pacientes', route: '/patients', showInBottomTab: true, showInMore: false },
   { icon: 'fas fa-bed', label: 'Internación', route: '/interments', showInBottomTab: true, showInMore: false },
   { icon: 'fa-solid fa-calendar-check', label: 'Citas Médicas', route: '/appointments', showInBottomTab: true, showInMore: false },
+  { icon: 'fa-solid fa-chart-line', label: 'Inteligencia', route: '/insights', showInBottomTab: false, showInMore: true },
   { icon: 'fa-solid fa-user', label: 'Mi Perfil', route: '/doctors/detail', showInBottomTab: true, showInMore: false },
 ];
 

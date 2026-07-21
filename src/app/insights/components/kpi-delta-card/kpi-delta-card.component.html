@@ -1,0 +1,11 @@
+<ui-card padding="md">
+  <p class="text-xs text-muted font-sans">{{ label() }}</p>
+  <p class="font-display font-bold text-2xl text-base-content mt-1">{{ value() }}{{ suffix() }}</p>
+  <p class="text-xs mt-1.5 flex items-center gap-1.5 flex-wrap">
+    <span class="flex items-center gap-1 font-medium" [class]="trendClass()">
+      <i class="{{ trendIcon() }}"></i>
+      {{ deltaPct() > 0 ? '+' : '' }}{{ deltaPct() }}%
+    </span>
+    <span class="text-muted">vs. período anterior</span>
+  </p>
+</ui-card>

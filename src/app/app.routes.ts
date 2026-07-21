@@ -38,6 +38,10 @@ export const routes: Routes = [
         loadChildren: () => import('./appointments/appointments.routes'),
       },
       {
+        path: 'insights',
+        loadChildren: () => import('./insights/insights.routes'),
+      },
+      {
         path: '',
         loadComponent: () => import('./dashboard/pages/home/home.component'),
         pathMatch: 'full',

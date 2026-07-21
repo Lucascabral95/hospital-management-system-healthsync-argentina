@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import TableAppointmentComponent from './table-appointment.component';
 import ServiceAppointments from '../../../service/appointments-service.service';
+import { NoShowRiskLevel } from '../../../../insights/interfaces/insights.interface';
 
 describe('TableAppointmentComponent', () => {
   let component: TableAppointmentComponent;
@@ -49,5 +50,26 @@ describe('TableAppointmentComponent', () => {
     expect(component.isFinalStatus('CANCELLED')).toBeTrue();
     expect(component.isFinalStatus('NO_SHOW')).toBeTrue();
     expect(component.isFinalStatus('PENDING')).toBeFalse();
+  });
+
+  it('should return a risk badge for HIGH and MEDIUM levels', () => {
+    fixture.componentRef.setInput('riskLevels', new Map<number, NoShowRiskLevel>([[1, 'HIGH'], [2, 'MEDIUM']]));
+    fixture.detectChanges();
+
+    expect(component.getRiskBadge(1)).toEqual({ label: 'Riesgo alto', class: 'bg-error/15 text-error' });
+    expect(component.getRiskBadge(2)).toEqual({ label: 'Riesgo medio', class: 'bg-warning/15 text-warning' });
+  });
+
+  it('should return no risk badge for LOW, NO_HISTORY or unknown appointments', () => {
+    fixture.componentRef.setInput('riskLevels', new Map<number, NoShowRiskLevel>([[1, 'LOW'], [2, 'NO_HISTORY']]));
+    fixture.detectChanges();
+
+    expect(component.getRiskBadge(1)).toBeNull();
+    expect(component.getRiskBadge(2)).toBeNull();
+    expect(component.getRiskBadge(999)).toBeNull();
+  });
+
+  it('should return no risk badge when riskLevels input is not set', () => {
+    expect(component.getRiskBadge(1)).toBeNull();
   });
 });

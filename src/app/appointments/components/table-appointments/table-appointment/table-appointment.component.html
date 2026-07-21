@@ -18,9 +18,19 @@
                 [initials]="getInitials(appointment.patient?.name + ' ' + appointment.patient?.last_name)"
                 size="sm"
               />
-              <span class="font-sans font-medium text-base-content">
-                {{ appointment?.patient?.name }} {{ appointment?.patient?.last_name }}
-              </span>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-sans font-medium text-base-content">
+                  {{ appointment?.patient?.name }} {{ appointment?.patient?.last_name }}
+                </span>
+                @if (getRiskBadge(appointment.id); as riskBadge) {
+                  <span
+                    class="w-fit px-1.5 py-0.5 rounded-field text-[10px] font-medium"
+                    [class]="'w-fit px-1.5 py-0.5 rounded-field text-[10px] font-medium ' + riskBadge.class"
+                  >
+                    <i class="fa-solid fa-triangle-exclamation mr-0.5"></i>{{ riskBadge.label }}
+                  </span>
+                }
+              </div>
             </div>
           </td>
           <td class="font-sans text-base-content">{{ appointment?.specialty }}</td>

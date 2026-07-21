@@ -5,6 +5,7 @@ import ServiceAppointments from '../../../service/appointments-service.service';
 import TextUtils from '../../../../shared/utils/text-utils';
 import { UiAvatarComponent } from '../../../../shared/components/ui/avatar/avatar.component';
 import { UiStatusBadgeComponent, BadgeStatus } from '../../../../shared/components/ui/status-badge/status-badge.component';
+import { NoShowRiskLevel } from '../../../../insights/interfaces/insights.interface';
 
 const STATUS_MAP: Record<string, { badge: BadgeStatus; label: string }> = {
   SCHEDULED: { badge: 'pending', label: 'Agendado' },
@@ -13,6 +14,11 @@ const STATUS_MAP: Record<string, { badge: BadgeStatus; label: string }> = {
   COMPLETED: { badge: 'completed', label: 'Completado' },
   CANCELLED: { badge: 'danger', label: 'Cancelado' },
   NO_SHOW: { badge: 'danger', label: 'Ausente' },
+};
+
+const RISK_BADGE: Partial<Record<NoShowRiskLevel, { label: string; class: string }>> = {
+  HIGH: { label: 'Riesgo alto', class: 'bg-error/15 text-error' },
+  MEDIUM: { label: 'Riesgo medio', class: 'bg-warning/15 text-warning' },
 };
 
 const FINAL_STATUSES = ['COMPLETED', 'CANCELLED', 'NO_SHOW'];
@@ -26,6 +32,7 @@ const FINAL_STATUSES = ['COMPLETED', 'CANCELLED', 'NO_SHOW'];
 export default class TableAppointmentComponent {
   appointmentService = inject(ServiceAppointments)
   appointments = input<GetAppointmentsDto[]>()
+  riskLevels = input<Map<number, NoShowRiskLevel>>()
 
   getInitials = TextUtils.getInitials;
 
@@ -35,6 +42,12 @@ export default class TableAppointmentComponent {
 
   getBadgeLabel(status: string): string {
     return STATUS_MAP[status]?.label ?? status;
+  }
+
+  getRiskBadge(appointmentId: number): { label: string; class: string } | null {
+    const level = this.riskLevels()?.get(appointmentId);
+    if (!level) return null;
+    return RISK_BADGE[level] ?? null;
   }
 
   onUpdateStatusCompleted(id: number) {

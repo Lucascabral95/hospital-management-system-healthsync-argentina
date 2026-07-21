@@ -1,0 +1,176 @@
+<div class="flex flex-col gap-6 pb-4">
+  <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div>
+      <h2 class="font-display font-bold text-2xl text-base-content">Inteligencia operativa</h2>
+      <p class="text-sm text-muted mt-1">Tendencias, demanda y riesgo de ausentismo para decidir mejor.</p>
+    </div>
+    <div class="flex gap-1">
+      @for (option of dateRangeOptions; track option.value) {
+        <button
+          type="button"
+          [class]="
+            selectedRange() === option.value
+              ? 'px-2.5 py-1 rounded-field text-xs font-medium bg-primary text-primary-content'
+              : 'px-2.5 py-1 rounded-field text-xs font-medium text-muted hover:bg-neutral-soft'
+          "
+          (click)="onRangeChange(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loadingInsights()) {
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="h-24 bg-neutral-soft rounded-box animate-pulse"></div>
+      }
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      @for (i of [1, 2]; track i) {
+        <div class="h-72 bg-neutral-soft rounded-box animate-pulse"></div>
+      }
+    </div>
+    <div class="h-64 bg-neutral-soft rounded-box animate-pulse"></div>
+  } @else if (errorInsights()) {
+    <ui-card>
+      <p class="text-sm text-error">No se pudo cargar la inteligencia operativa.</p>
+    </ui-card>
+  } @else {
+    @if (insights(); as data) {
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <app-kpi-delta-card
+        label="Turnos"
+        [value]="data.kpis.total.current"
+        [deltaPct]="data.kpis.total.deltaPct"
+      />
+      <app-kpi-delta-card
+        label="% completados"
+        [value]="data.kpis.completedRate.current"
+        [deltaPct]="data.kpis.completedRate.deltaPct"
+        suffix="%"
+      />
+      <app-kpi-delta-card
+        label="% ausentismo"
+        [value]="data.kpis.noShowRate.current"
+        [deltaPct]="data.kpis.noShowRate.deltaPct"
+        suffix="%"
+        [invert]="true"
+      />
+      <app-kpi-delta-card
+        label="% cancelaciones"
+        [value]="data.kpis.cancelledRate.current"
+        [deltaPct]="data.kpis.cancelledRate.deltaPct"
+        suffix="%"
+        [invert]="true"
+      />
+      <app-kpi-delta-card
+        label="Anticipación de reserva"
+        [value]="data.kpis.avgLeadTimeDays.current"
+        [deltaPct]="data.kpis.avgLeadTimeDays.deltaPct"
+        suffix=" días"
+        [invert]="true"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <ui-card>
+        <h4 class="font-sans font-semibold text-sm text-base-content mb-1">Demanda por día y hora</h4>
+        <p class="text-xs text-muted mb-3">Turnos agendados en el período. Útil para planificar agendas.</p>
+        <ui-heatmap-chart
+          [cells]="heatmapCells()"
+          [rowLabels]="heatmapRowLabels"
+          [colLabels]="heatmapColLabels"
+          emptyMessage="Sin turnos en este rango."
+        />
+      </ui-card>
+
+      <ui-card>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h4 class="font-sans font-semibold text-sm text-base-content">Turnos próximos en riesgo</h4>
+          @if (highRiskCount() > 0) {
+            <span class="px-2 py-0.5 rounded-field text-xs font-medium bg-error/15 text-error">
+              {{ highRiskCount() }} alto{{ highRiskCount() === 1 ? '' : 's' }}
+            </span>
+          }
+        </div>
+        <p class="text-xs text-muted mb-3">Próximos 7 días, según el historial de ausencias del paciente.</p>
+
+        @if (noShowRisk().length === 0) {
+          <p class="text-sm text-muted">No hay turnos próximos para evaluar.</p>
+        } @else {
+          <ul class="flex flex-col divide-y divide-line">
+            @for (item of noShowRisk(); track item.appointmentId) {
+              <li class="py-2.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-sans font-medium text-sm text-base-content truncate">
+                    {{ item.patient.name }} {{ item.patient.lastName }}
+                  </p>
+                  <p class="text-xs text-muted truncate">
+                    {{ formatDateTime(item.scheduledAt) }}
+                    @if (item.doctor) {
+                      · Dr/a. {{ item.doctor.name }}
+                    }
+                  </p>
+                  <p class="text-xs text-muted">{{ riskStatsLabel(item) }}</p>
+                </div>
+                <span
+                  class="shrink-0 px-2 py-0.5 rounded-field text-xs font-medium"
+                  [class]="'shrink-0 px-2 py-0.5 rounded-field text-xs font-medium ' + riskBadgeClass(item.riskLevel)"
+                >
+                  {{ riskBadgeLabel(item.riskLevel) }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </ui-card>
+    </div>
+
+    <ui-card>
+      <h4 class="font-sans font-semibold text-sm text-base-content mb-1">Rendimiento por doctor</h4>
+      <p class="text-xs text-muted mb-3">Actividad y tasas del período seleccionado.</p>
+
+      @if (doctorPerformance().length === 0) {
+        <p class="text-sm text-muted">Sin turnos asignados a doctores en este rango.</p>
+      } @else {
+        <div class="overflow-x-auto rounded-box border border-line">
+          <table class="table">
+            <thead>
+              <tr class="text-xs font-sans text-muted">
+                <th>Doctor</th>
+                <th>Especialidad</th>
+                <th class="text-right">Turnos</th>
+                <th class="text-right">Completados</th>
+                <th class="text-right">% completado</th>
+                <th class="text-right">Ausentes</th>
+                <th class="text-right">% ausentismo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of doctorPerformance(); track row.doctorId) {
+                <tr class="hover:bg-neutral-soft">
+                  <td class="font-sans font-medium text-base-content">{{ row.doctorName }}</td>
+                  <td class="font-sans text-base-content">{{ row.specialty }}</td>
+                  <td class="text-right font-mono text-sm">{{ row.scheduled }}</td>
+                  <td class="text-right font-mono text-sm">{{ row.completed }}</td>
+                  <td class="text-right font-mono text-sm">{{ row.completionRate }}%</td>
+                  <td class="text-right font-mono text-sm">{{ row.noShow }}</td>
+                  <td
+                    class="text-right font-mono text-sm"
+                    [class.text-error]="row.noShowRate >= 20"
+                    [class.text-base-content]="row.noShowRate < 20"
+                  >
+                    {{ row.noShowRate }}%
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </ui-card>
+    }
+  }
+</div>
