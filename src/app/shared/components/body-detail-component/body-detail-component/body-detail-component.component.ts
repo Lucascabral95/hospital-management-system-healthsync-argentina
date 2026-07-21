@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { GetMedicalRecordsPatientdByID } from '../../../../patients/interfaces/get-medical-records-patients-by-id.interface';
 import { DatePipe } from '@angular/common';
 import { ErrorComponentMedicalRecordsComponent } from "../../../../patients/components/medical-records-patients/medical-records-error-component/error-component-medical-records/error-component-medical-records.component";
@@ -10,6 +10,7 @@ import ServiceAuth from '../../../../auth/service/auth.service';
 type Type = 'patient' | 'doctor' | '';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-body-detail-component',
   imports: [DatePipe, ErrorComponentMedicalRecordsComponent, RouterLink, ModalCreateDiagnosisComponentComponent],
   templateUrl: './body-detail-component.component.html',
@@ -38,6 +39,8 @@ export class BodyDetailComponentComponent {
     const value = (event.target as HTMLSelectElement).value
     return this.sortedDiagnosis.emit(value)
   }
+
+  diagnosisSaved = output<void>()
 
   formatDiagnosis(text: string) {
     if (!text) return;

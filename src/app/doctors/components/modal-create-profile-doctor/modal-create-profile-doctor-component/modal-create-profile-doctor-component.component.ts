@@ -1,10 +1,11 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ServiceDoctor } from '../../../service/service-doctor.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'modal-create-profile-doctor-component',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-profile-doctor-component.component.html',
@@ -36,7 +37,8 @@ export default class ModalCreateProfileDoctorComponentComponent {
         next: (res) => {
           console.log(res)
           this.loadingRequest.set(false)
-          location.reload()
+          this.profileCreated.emit()
+          this.closeModal(false)
         },
         error: (err: HttpErrorResponse) => {
           console.log(err)
@@ -57,6 +59,7 @@ export default class ModalCreateProfileDoctorComponentComponent {
 
 
   close = output<boolean>();
+  profileCreated = output<void>();
 
   closeModal(value: boolean) {
     this.close.emit(value);

@@ -1,4 +1,4 @@
-import { Component, effect, inject, output, signal } from '@angular/core';
+import { Component, effect, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CreateAppointmentDto } from '../../../interfaces/create-appointment.interface';
 import ServiceAppointments from '../../../service/appointments-service.service';
@@ -9,6 +9,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'create-appointment-component',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './create-appointment-component.component.html',

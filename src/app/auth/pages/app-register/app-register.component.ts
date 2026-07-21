@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import FormUtils from '../../../shared/utils/form-utils';
@@ -8,6 +8,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RegisterDto } from '../../interfaces';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-app-register',
   imports: [RouterLink, ReactiveFormsModule, ToastComponentComponent],
   templateUrl: './app-register.component.html',

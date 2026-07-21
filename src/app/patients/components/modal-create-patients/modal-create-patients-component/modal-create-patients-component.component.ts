@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PatientsService } from '../../../service/patients-service.service';
 import { CreatePatientsDTO } from '../../../interfaces/patients-create.interface';
@@ -7,6 +7,7 @@ import { Gender } from '../../../interfaces/patients-get.interface';
 import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'modal-create-patients-component',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-patients-component.component.html',
@@ -51,9 +52,8 @@ export class ModalCreatePatientsComponentComponent {
       this.servicePatient.createPatient(createPatient).subscribe({
         next: () => {
           this.createdPatient.set(true);
-          setTimeout(() => {
-            location.reload();
-          }, 1400);
+          this.patientCreated.emit();
+          setTimeout(() => this.closeModal(false), 1400);
         },
         error: (err: HttpErrorResponse) => {
           console.log(err);
@@ -65,6 +65,7 @@ export class ModalCreatePatientsComponentComponent {
   }
 
   close = output<boolean>();
+  patientCreated = output<void>();
 
   closeModal(value: boolean) {
     this.close.emit(value);

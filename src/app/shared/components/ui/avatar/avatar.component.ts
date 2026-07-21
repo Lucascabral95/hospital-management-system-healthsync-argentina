@@ -1,9 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
 export type AvatarVariant = 'doctor' | 'neutral' | 'solid';
 export type AvatarSize = 'sm' | 'md' | 'lg';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ui-avatar',
   standalone: true,
   templateUrl: './avatar.component.html',

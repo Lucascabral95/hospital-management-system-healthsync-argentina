@@ -218,7 +218,7 @@
     </div>
 
     <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
-      @for (diagnosi of serviceInterment.intermentGetByID()!.Diagnosis; track $index) {
+      @for (diagnosi of serviceInterment.intermentGetByID()!.Diagnosis; track diagnosi.id) {
       <div class="bg-base-100 border border-line rounded-box p-4">
         <div class="flex justify-between items-center mb-2 gap-2">
           <span class="badge badge-soft badge-primary flex items-center max-w-[210px] sm:max-w-fit overflow-x-auto whitespace-nowrap">

@@ -12,6 +12,7 @@ describe('ModalSearchComponentComponent', () => {
 
   beforeEach(async () => {
     patientsServiceSpy = jasmine.createSpyObj('PatientsService', ['searchPatientsByNameOrLastName']);
+    patientsServiceSpy.searchPatientsByNameOrLastName.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [ModalSearchComponentComponent],
@@ -20,13 +21,18 @@ describe('ModalSearchComponentComponent', () => {
         { provide: PatientsService, useValue: patientsServiceSpy }
       ]
     }).compileComponents();
+  });
 
+  // Component creation subscribes to a debounced (300ms) search pipeline; creating it inside
+  // fakeAsync and flushing that initial debounce here keeps every real timer inside the fake
+  // clock, so individual `it(fakeAsync(...))` blocks below start from a clean slate.
+  beforeEach(fakeAsync(() => {
     fixture = TestBed.createComponent(ModalSearchComponentComponent);
     component = fixture.componentInstance;
 
-    patientsServiceSpy.searchPatientsByNameOrLastName.and.returnValue(of([]));
     fixture.detectChanges();
-  });
+    tick(300);
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -53,7 +59,7 @@ describe('ModalSearchComponentComponent', () => {
 
     component.onSearch('Juan');
     fixture.detectChanges();
-    tick();
+    tick(300);
 
     expect(patientsServiceSpy.searchPatientsByNameOrLastName).toHaveBeenCalledWith('Juan');
     expect(component.arrayPatients()).toEqual(mockData as any);
@@ -63,7 +69,7 @@ describe('ModalSearchComponentComponent', () => {
   it('should set empty array if search term is empty', fakeAsync(() => {
     component.onSearch('');
     fixture.detectChanges();
-    tick();
+    tick(300);
 
     expect(patientsServiceSpy.searchPatientsByNameOrLastName).not.toHaveBeenCalledWith('');
     expect(component.arrayPatients().length).toBe(0);
@@ -76,7 +82,7 @@ describe('ModalSearchComponentComponent', () => {
 
     component.onSearch('ErrorUser');
     fixture.detectChanges();
-    tick();
+    tick(300);
 
     expect(component.arrayPatients().length).toBe(0);
     expect(component.loadingArray()).toBeFalse();

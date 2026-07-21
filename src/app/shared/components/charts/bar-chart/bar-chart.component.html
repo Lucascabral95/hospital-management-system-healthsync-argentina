@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-3">
+  @if (data().length === 0) {
+    <p class="text-sm text-muted py-8 text-center">{{ emptyMessage() }}</p>
+  } @else {
+    @for (item of data(); track item.label) {
+      <div class="flex items-center gap-3">
+        <span class="w-28 shrink-0 text-xs text-muted truncate" [title]="item.label">{{ item.label }}</span>
+        <div class="flex-1 h-2.5 rounded-full bg-neutral-soft overflow-hidden">
+          <div
+            class="h-full rounded-full transition-all duration-300"
+            [style.width.%]="widthFor(item.value)"
+            [style.background]="item.color"
+          ></div>
+        </div>
+        <span class="w-8 shrink-0 text-xs font-medium text-base-content text-right">{{ item.value }}</span>
+      </div>
+    }
+  }
+</div>

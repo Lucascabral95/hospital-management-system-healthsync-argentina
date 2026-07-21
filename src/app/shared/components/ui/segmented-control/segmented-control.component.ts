@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, ChangeDetectionStrategy } from '@angular/core';
 
 export interface SegmentedOption {
   label: string;
@@ -6,6 +6,7 @@ export interface SegmentedOption {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ui-segmented-control',
   standalone: true,
   templateUrl: './segmented-control.component.html',

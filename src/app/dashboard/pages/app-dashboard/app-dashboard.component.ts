@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet, Data } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -15,6 +15,7 @@ const THEME_DARK_MODE = environment.themeDarkMode;
 const THEME_LIGHT_MODE = environment.themeLightMode;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-app-dashboard',
   imports: [
     RouterOutlet,

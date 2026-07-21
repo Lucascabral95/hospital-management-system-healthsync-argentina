@@ -44,14 +44,71 @@
   </div>
 
   <div>
-    <h3 class="font-display font-semibold text-base text-base-content mb-3">Actividad reciente</h3>
-    <ui-card>
-      <div class="flex flex-col items-center justify-center py-8 text-center gap-2">
-        <span class="text-3xl text-placeholder">
-          <i class="fa-regular fa-clock"></i>
-        </span>
-        <p class="text-sm text-muted">Todavía no hay actividad reciente para mostrar.</p>
+    <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+      <h3 class="font-display font-semibold text-base text-base-content">Analítica</h3>
+      <div class="flex gap-1">
+        @for (option of dateRangeOptions; track option.value) {
+          <button
+            type="button"
+            [class]="
+              selectedRange() === option.value
+                ? 'px-2.5 py-1 rounded-field text-xs font-medium bg-primary text-primary-content'
+                : 'px-2.5 py-1 rounded-field text-xs font-medium text-muted hover:bg-neutral-soft'
+            "
+            (click)="onRangeChange(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
       </div>
-    </ui-card>
+    </div>
+
+    @if (loadingAnalytics()) {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="h-64 bg-neutral-soft rounded-box animate-pulse"></div>
+        }
+      </div>
+    } @else if (errorAnalytics()) {
+      <ui-card>
+        <p class="text-sm text-error">No se pudo cargar la analítica del hospital.</p>
+      </ui-card>
+    } @else if (analytics()) {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <ui-card>
+          <h4 class="font-sans font-semibold text-sm text-base-content mb-3">Turnos por día</h4>
+          <ui-line-chart [categories]="appointmentsTimeSeriesCategories()" [series]="appointmentsTimeSeriesSeries()" />
+        </ui-card>
+
+        <ui-card>
+          <h4 class="font-sans font-semibold text-sm text-base-content mb-3">Ingresos vs. altas</h4>
+          <ui-line-chart
+            [categories]="admissionsVsDischargesCategories()"
+            [series]="admissionsVsDischargesSeries()"
+            emptyMessage="Sin internaciones en este rango."
+          />
+        </ui-card>
+
+        <ui-card>
+          <h4 class="font-sans font-semibold text-sm text-base-content mb-3">Turnos por estado</h4>
+          <ui-donut-chart [data]="appointmentsByStatusData()" totalLabel="Turnos" />
+        </ui-card>
+
+        <ui-card>
+          <h4 class="font-sans font-semibold text-sm text-base-content mb-3">Ocupación de internaciones</h4>
+          <ui-donut-chart [data]="intermentOccupancyData()" totalLabel="Internaciones" />
+        </ui-card>
+
+        <ui-card>
+          <h4 class="font-sans font-semibold text-sm text-base-content mb-3">Turnos por especialidad</h4>
+          <ui-bar-chart [data]="appointmentsBySpecialtyData()" />
+        </ui-card>
+
+        <ui-card>
+          <h4 class="font-sans font-semibold text-sm text-base-content mb-3">Diagnósticos más frecuentes</h4>
+          <ui-bar-chart [data]="topDiagnosesData()" emptyMessage="Sin diagnósticos registrados." />
+        </ui-card>
+      </div>
+    }
   </div>
 </div>

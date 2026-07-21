@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import ServiceAuth from '../../service/auth.service';
@@ -11,6 +11,7 @@ import { environment } from '../../../../environments/environment';
 const TOKEN_LS_KEY = environment.localStorage;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-app-login',
   imports: [RouterLink, ReactiveFormsModule, ToastComponentComponent],
   templateUrl: './app-login.component.html',

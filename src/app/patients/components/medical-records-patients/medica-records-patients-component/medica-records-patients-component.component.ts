@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { PatientsService } from '../../../service/patients-service.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BodyDetailComponentComponent } from "../../../../shared/components/body-detail-component/body-detail-component/body-detail-component.component";
@@ -6,6 +6,7 @@ import { ErrorComponentMedicalRecordsComponent } from "../medical-records-error-
 import { GetMedicalRecordsPatientdByID } from '../../../interfaces/get-medical-records-patients-by-id.interface';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'medical-records-patients-component',
   imports: [ErrorComponentMedicalRecordsComponent, BodyDetailComponentComponent],
   templateUrl: './medica-records-patients-component.component.html',
@@ -17,11 +18,17 @@ export class MedicaRecordsPatientsComponentComponent {
   loadingMedicalRecords = signal<boolean>(true)
   medicalErrors = signal<HttpErrorResponse | null>(null)
   sortedDiagnosis = signal<string>('desc')
+  reloadTrigger = signal<number>(0)
+
+  reloadMedicalRecords() {
+    this.reloadTrigger.update(v => v + 1)
+  }
 
   constructor() {
     effect(() => {
       const id = this.patientId()
       const order = this.sortedDiagnosis()
+      this.reloadTrigger()
 
       if (id) {
         this.servicePatients.getMedicalRecordsPatientsById(id, order).subscribe({

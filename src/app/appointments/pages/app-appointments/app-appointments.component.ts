@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import ServiceAppointments from '../../service/appointments-service.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import TableAppointmentComponent from "../../components/table-appointments/table-appointment/table-appointment.component";
@@ -8,6 +8,7 @@ import { UiStatCardComponent } from '../../../shared/components/ui/stat-card/sta
 import { UiCardComponent } from '../../../shared/components/ui/card/card.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-app-appointments',
   imports: [
     TableAppointmentComponent,

@@ -1,0 +1,22 @@
+@if (notifications().length > 0) {
+<div class="toast toast-end toast-bottom z-50 gap-2">
+  @for (notification of notifications(); track notification.id) {
+  <div
+    class="alert shadow-lg"
+    [class.alert-success]="notification.type === 'success'"
+    [class.alert-error]="notification.type === 'error'"
+    [class.alert-info]="notification.type === 'info'"
+  >
+    <span>{{ notification.message }}</span>
+    <button
+      type="button"
+      class="btn btn-ghost btn-xs"
+      (click)="dismiss(notification.id)"
+      aria-label="Cerrar notificación"
+    >
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  }
+</div>
+}

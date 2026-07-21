@@ -1,0 +1,53 @@
+<div class="relative">
+  <button
+    type="button"
+    class="btn btn-circle btn-ghost btn-sm relative"
+    aria-label="Notificaciones"
+    (click)="toggle()"
+  >
+    <i class="fa-solid fa-bell"></i>
+    @if (unreadCount() > 0) {
+    <span
+      class="absolute -top-1 -right-1 badge badge-error badge-xs text-white px-1 min-w-4"
+    >
+      {{ unreadCount() > 9 ? '9+' : unreadCount() }}
+    </span>
+    }
+  </button>
+
+  @if (isOpen()) {
+  <div class="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-base-100 border border-line rounded-box shadow-lg z-50">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-line">
+      <span class="font-sans font-semibold text-sm text-base-content">Notificaciones</span>
+      @if (unreadCount() > 0) {
+      <button type="button" class="text-xs text-primary font-medium" (click)="onMarkAllRead()">
+        Marcar todas como leídas
+      </button>
+      }
+    </div>
+
+    @if (notifications().length === 0) {
+    <p class="text-sm text-muted px-4 py-6 text-center">No tenés notificaciones.</p>
+    } @else {
+    <ul>
+      @for (notification of notifications(); track notification.id) {
+      <li
+        class="px-4 py-3 border-b border-line last:border-0 cursor-pointer hover:bg-neutral-soft"
+        [class]="!notification.read ? 'bg-primary/5' : ''"
+        (click)="onMarkRead(notification.id)"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <p class="text-sm font-sans font-medium text-base-content">{{ notification.title }}</p>
+          @if (!notification.read) {
+          <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
+          }
+        </div>
+        <p class="text-xs text-muted mt-0.5">{{ notification.body }}</p>
+        <p class="text-xs text-muted/70 mt-1">{{ notification.createdAt | date : 'dd/MM HH:mm' }}</p>
+      </li>
+      }
+    </ul>
+    }
+  </div>
+  }
+</div>

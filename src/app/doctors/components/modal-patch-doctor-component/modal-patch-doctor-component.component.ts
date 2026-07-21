@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ServiceDoctor } from '../../service/service-doctor.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -8,6 +8,7 @@ import { PatchDoctor } from '../../interfaces/doctor-update.interface';
 import { UiSheetModalComponent } from '../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'modal-patch-doctor-component',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-patch-doctor-component.component.html',

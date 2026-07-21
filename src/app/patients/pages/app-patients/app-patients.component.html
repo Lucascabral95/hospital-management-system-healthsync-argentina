@@ -28,7 +28,7 @@
 
 <!-- ---- -->
 @if ( adminMode() && isOpenModal() ) {
-<modal-create-patients-component (close)="isOpenModal.set($event)" />
+<modal-create-patients-component (close)="isOpenModal.set($event)" (patientCreated)="patientsArray.reload()" />
 }
 <!-- ---- -->
 } @else {

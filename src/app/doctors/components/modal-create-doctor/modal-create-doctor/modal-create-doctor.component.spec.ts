@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import ModalCreateDoctorComponent from './modal-create-doctor.component';
 import ServiceAuth from '../../../../auth/service/auth.service';
+import { ServiceDoctor } from '../../../service/service-doctor.service';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NEVER } from 'rxjs';
 
@@ -12,13 +13,19 @@ describe('ModalCreateDoctorComponent', () => {
     register: jasmine.createSpy('register').and.returnValue(NEVER)
   };
 
+  const mockDoctorService = {
+    onClearDoctorsCache: jasmine.createSpy('onClearDoctorsCache')
+  };
+
   beforeEach(async () => {
     mockAuthService.register.calls.reset();
+    mockDoctorService.onClearDoctorsCache.calls.reset();
 
     await TestBed.configureTestingModule({
       imports: [ModalCreateDoctorComponent, ReactiveFormsModule],
       providers: [
-        { provide: ServiceAuth, useValue: mockAuthService }
+        { provide: ServiceAuth, useValue: mockAuthService },
+        { provide: ServiceDoctor, useValue: mockDoctorService }
       ]
     }).compileComponents();
 

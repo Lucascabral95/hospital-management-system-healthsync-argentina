@@ -1,11 +1,14 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { GetAppointmentsDto, Patient } from '../interfaces/get-appointments.interface';
+import { DoctorForSpecialtyDto, GetAppointmentsDto, Patient } from '../interfaces/get-appointments.interface';
 import { CreateAppointmentDto } from '../interfaces/create-appointment.interface';
 import { io } from 'socket.io-client';
 import { PatientsService } from '../../patients/service/patients-service.service';
 import { Specialties } from '../interfaces/specialties.enum';
+
+const URL = environment.url_project;
 
 @Injectable({ providedIn: 'root' })
 export default class ServiceAppointments {
@@ -14,6 +17,9 @@ export default class ServiceAppointments {
   private socket = io(environment.webSocketUrl, {
     withCredentials: true,
     transports: ['websocket'],
+    auth: {
+      token: localStorage.getItem(environment.localStorage) ?? undefined,
+    },
   });
 
   appointmentsWebSocket = signal<GetAppointmentsDto[]>([])
@@ -94,6 +100,18 @@ export default class ServiceAppointments {
       });
     });
 
+    this.socket.on('cancelledAppointment', (id: number) => {
+      this.appointmentsWebSocket.update(appointments =>
+        appointments.map(app => (app.id === id ? { ...app, status: 'CANCELLED', updatedAt: new Date() } : app))
+      );
+    });
+
+    this.socket.on('rescheduledAppointment', (updated: GetAppointmentsDto) => {
+      this.appointmentsWebSocket.update(appointments =>
+        appointments.map(app => (app.id === updated.id ? { ...app, ...updated } : app))
+      );
+    });
+
     this.socket.emit('getAppointments');
   }
 
@@ -107,6 +125,26 @@ export default class ServiceAppointments {
 
   updateStatusInProgress(id: number) {
     this.socket.emit('updateStatusInProgress', +id);
+  }
+
+  cancelAppointment(id: number) {
+    this.socket.emit('cancelAppointment', +id);
+  }
+
+  rescheduleAppointment(id: number, scheduledAt: string) {
+    this.socket.emit('rescheduleAppointment', { id: +id, scheduledAt });
+  }
+
+  getDoctorsBySpecialty(specialty: string): Observable<DoctorForSpecialtyDto[]> {
+    return this.http.get<DoctorForSpecialtyDto[]>(`${URL}/appointments/doctors`, {
+      params: { specialty },
+    });
+  }
+
+  getAvailableSlots(doctorId: number, date: string): Observable<string[]> {
+    return this.http.get<string[]>(`${URL}/appointments/slots`, {
+      params: { doctorId, date },
+    });
   }
 
   specialties = signal<Specialties[]>([

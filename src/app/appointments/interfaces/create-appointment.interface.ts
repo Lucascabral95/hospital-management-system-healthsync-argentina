@@ -1,13 +1,14 @@
 import { Specialties } from "./specialties.enum";
 
-type Status = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+export type AppointmentStatus = 'SCHEDULED' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
 
 export interface CreateAppointmentDto {
   patientsId: number;
+  doctorId?: number;
 
   specialty?: Specialties;
-  status?: Status;
-  scheduledAt?: Date;
+  status?: AppointmentStatus;
+  scheduledAt?: Date | string;
 }
 
 export interface ResponseCreateAppointmentDto {

@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, ChangeDetectionStrategy } from '@angular/core';
 
 export interface FilterChipOption {
   label: string;
@@ -6,6 +6,7 @@ export interface FilterChipOption {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ui-filter-chips',
   standalone: true,
   templateUrl: './filter-chips.component.html',

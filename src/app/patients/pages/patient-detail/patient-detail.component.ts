@@ -1,6 +1,7 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { map } from 'rxjs';
 import { PatientsService } from '../../service/patients-service.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -14,6 +15,7 @@ import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.c
 import { UiSegmentedControlComponent, SegmentedOption } from '../../../shared/components/ui/segmented-control/segmented-control.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-patient-detail',
   imports: [
     ModalPatchPatientsComponentComponent,
@@ -21,6 +23,7 @@ import { UiSegmentedControlComponent, SegmentedOption } from '../../../shared/co
     ErrorRequestComponentComponent,
     UiAvatarComponent,
     UiSegmentedControlComponent,
+    DatePipe,
   ],
   templateUrl: './patient-detail.component.html',
 })
@@ -29,6 +32,7 @@ export default class PatientDetailComponent {
   route = inject(ActivatedRoute)
 
   getInitials = TextUtils.getInitials;
+  today = new Date();
 
   tabOptions: SegmentedOption[] = [
     { label: 'Información', value: 'info' },
@@ -55,6 +59,10 @@ export default class PatientDetailComponent {
   rolePersonal = signal<string | null | undefined>(this.authService.rolePersonal())
 
   private previousModalState = false;
+
+  printPage(): void {
+    window.print();
+  }
 
   constructor() {
     effect(() => {

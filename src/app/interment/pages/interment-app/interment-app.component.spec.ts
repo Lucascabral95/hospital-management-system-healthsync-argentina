@@ -19,7 +19,7 @@ describe('IntermentAppComponent', () => {
   };
 
   let patientsServiceMock: {
-    getPatientsWithoutCache: jasmine.Spy;
+    getPatientsWithSelect: jasmine.Spy;
   };
 
   let serviceDoctorMock: {
@@ -95,9 +95,9 @@ describe('IntermentAppComponent', () => {
     };
 
     patientsServiceMock = {
-      getPatientsWithoutCache: jasmine
-        .createSpy('getPatientsWithoutCache')
-        .and.returnValue(of({ data: [] })),
+      getPatientsWithSelect: jasmine
+        .createSpy('getPatientsWithSelect')
+        .and.returnValue(of([])),
     };
 
     serviceDoctorMock = {

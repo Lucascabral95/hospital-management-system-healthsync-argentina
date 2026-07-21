@@ -23,16 +23,26 @@
         </div>
       </div>
 
-      <div [class.hidden]="myRolePersonal() === 'DOCTOR'">
-        <button class="btn btn-primary btn-sm" (click)="isOpenModal.set(true)">
-          <i class="fa-solid fa-pen mr-1"></i>
-          Editar datos
+      <div class="flex items-center gap-2 print:hidden">
+        <button class="btn btn-outline btn-sm" (click)="printPage()">
+          <i class="fa-solid fa-print mr-1"></i>
+          Descargar PDF
         </button>
+        <div [class.hidden]="myRolePersonal() === 'DOCTOR'">
+          <button class="btn btn-primary btn-sm" (click)="isOpenModal.set(true)">
+            <i class="fa-solid fa-pen mr-1"></i>
+            Editar datos
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <ui-segmented-control [options]="tabOptions" [(value)]="activeTab" />
+  <div class="hidden print:block text-xs text-base-content/70 -mt-2">
+    {{ activeTab() === 'history' ? 'Historial médico' : 'Ficha del profesional' }} — generado el {{ today | date : 'dd/MM/yyyy HH:mm' }}
+  </div>
+
+  <ui-segmented-control class="print:hidden" [options]="tabOptions" [(value)]="activeTab" />
 
   @if (activeTab() === 'info') {
     <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
@@ -113,8 +123,14 @@
         </div>
       </form>
     </div>
-  } @else {
+  } @else if (activeTab() === 'history') {
     <app-medical-records-doctor-component [doctorId]="doctorId()!" />
+  } @else if (doctorDetail()?.Doctor?.[0]?.id) {
+    <availability-editor [doctorId]="doctorDetail()!.Doctor[0].id" />
+  } @else {
+    <div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+      <p class="text-sm text-muted">Este usuario no tiene un perfil médico asociado.</p>
+    </div>
   }
 
   @if (isOpenModal()) {

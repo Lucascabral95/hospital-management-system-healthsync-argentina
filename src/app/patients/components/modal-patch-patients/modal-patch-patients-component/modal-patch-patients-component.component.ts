@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { PatientsService } from '../../../service/patients-service.service';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { catchError, of, tap } from 'rxjs';
@@ -8,6 +8,7 @@ import { Gender } from '../../../interfaces/patients-get.interface';
 import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-modal-patch-patients-component',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-patch-patients-component.component.html',

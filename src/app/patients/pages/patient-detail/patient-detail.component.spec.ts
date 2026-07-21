@@ -100,4 +100,10 @@ describe('PatientDetailComponent', () => {
     component.loadPatientData(undefined);
     expect(patientsServiceSpy.getPatientsById).not.toHaveBeenCalled();
   });
+
+  it('should call window.print when printPage is invoked', () => {
+    spyOn(window, 'print');
+    component.printPage();
+    expect(window.print).toHaveBeenCalled();
+  });
 });

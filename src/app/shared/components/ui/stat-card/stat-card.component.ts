@@ -1,8 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
 export type DeltaTone = 'up' | 'down' | 'neutral';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ui-stat-card',
   standalone: true,
   templateUrl: './stat-card.component.html',

@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 
 const EMAIL = environment.emailMine
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'error-request-component',
   imports: [RouterLink],
   templateUrl: './error-request-component.component.html',

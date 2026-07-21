@@ -59,5 +59,11 @@ describe('DoctorDetailComponentComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent || '';
     expect(text).toContain('Información personal');
   });
+
+  it('should call window.print when printPage is invoked', () => {
+    spyOn(window, 'print');
+    component.printPage();
+    expect(window.print).toHaveBeenCalled();
+  });
 });
 

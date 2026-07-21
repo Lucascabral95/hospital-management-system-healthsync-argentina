@@ -80,6 +80,15 @@
   --color-line: #dce4e2;
   --color-placeholder: #98a5a2;
   --color-muted: #8a9490;
+  /* Categorical chart palette (identity encoding) — validated against this theme's
+     light surface (#ffffff) with scripts/validate_palette.js from the dataviz skill:
+     all CVD/normal-vision gates pass; slots 3/5/6 relief via legends+labels (WARN). */
+  --color-series-1: #2a78d6;
+  --color-series-2: #eb6834;
+  --color-series-3: #1baf7a;
+  --color-series-4: #eda100;
+  --color-series-5: #e87ba4;
+  --color-series-6: #4a3aa7;
 }
 
 [data-theme="healthsync-dark"] {
@@ -88,6 +97,13 @@
   --color-line: #223532;
   --color-placeholder: #8fa6a1;
   --color-muted: #8fa6a1;
+  /* Same slots, stepped for the dark surface (#12201e) — re-validated separately. */
+  --color-series-1: #3987e5;
+  --color-series-2: #d95926;
+  --color-series-3: #199e70;
+  --color-series-4: #c98500;
+  --color-series-5: #d55181;
+  --color-series-6: #9085e9;
 }
 
 body {

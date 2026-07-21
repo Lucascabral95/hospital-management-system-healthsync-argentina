@@ -8,7 +8,7 @@ describe('TableAppointmentComponent', () => {
   let serviceAppointmentsSpy: jasmine.SpyObj<ServiceAppointments>;
 
   beforeEach(async () => {
-    serviceAppointmentsSpy = jasmine.createSpyObj('ServiceAppointments', ['updateStatusCompleted', 'updateStatusInProgress']);
+    serviceAppointmentsSpy = jasmine.createSpyObj('ServiceAppointments', ['updateStatusCompleted', 'updateStatusInProgress', 'cancelAppointment']);
 
     await TestBed.configureTestingModule({
       imports: [TableAppointmentComponent],
@@ -36,5 +36,18 @@ describe('TableAppointmentComponent', () => {
     const id = 456;
     component.onUpdateStatusInProgress(id);
     expect(serviceAppointmentsSpy.updateStatusInProgress).toHaveBeenCalledWith(id);
+  });
+
+  it('should call cancelAppointment with correct id', () => {
+    const id = 789;
+    component.onCancel(id);
+    expect(serviceAppointmentsSpy.cancelAppointment).toHaveBeenCalledWith(id);
+  });
+
+  it('should treat COMPLETED, CANCELLED and NO_SHOW as final statuses', () => {
+    expect(component.isFinalStatus('COMPLETED')).toBeTrue();
+    expect(component.isFinalStatus('CANCELLED')).toBeTrue();
+    expect(component.isFinalStatus('NO_SHOW')).toBeTrue();
+    expect(component.isFinalStatus('PENDING')).toBeFalse();
   });
 });

@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ServiceIntermnentService } from '../../service/service-intermnent.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,6 +9,7 @@ import { PatientsService } from '../../../patients/service/patients-service.serv
 import { UiSheetModalComponent } from '../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-modal-add-diagnosis',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-add-diagnosis.component.html',

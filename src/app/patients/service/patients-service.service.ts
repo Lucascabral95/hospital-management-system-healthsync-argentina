@@ -78,7 +78,12 @@ export class PatientsService {
   }
 
   updatePatientById(id: number, patient: UpdatePatientsDTO): Observable<UpdatePatientsDTO> {
-    return this.http.patch<UpdatePatientsDTO>(`${URL}/patients/${+id}`, patient);
+    return this.http.patch<UpdatePatientsDTO>(`${URL}/patients/${+id}`, patient).pipe(
+      tap(() => {
+        this.onClearPatientsCache();
+        this.onClearPatientByIdCache(id);
+      }),
+    );
   }
 
   onClearPatientByIdCache(id: number) {
@@ -90,7 +95,6 @@ export class PatientsService {
 
   createPatient(patient: CreatePatientsDTO) {
     return this.http.post<ResponsePostPatientDto>(`${URL}/patients`, patient).pipe(
-      tap(() => this.onClearPatientsCache()),
       tap(() => this.onClearPatientsCache()),
     )
   }

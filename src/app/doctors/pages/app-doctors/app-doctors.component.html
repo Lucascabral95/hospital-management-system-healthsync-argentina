@@ -10,6 +10,7 @@
   [columsDoctors]="columnsDoctors()"
   [doctors]="filtered()"
   (filter)="onChange($event)"
+  (doctorsChanged)="doctorsArray.reload()"
 />
 } @else {
 <p>No se encontraron doctores</p>

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ServiceIntermnentService } from '../../service/service-intermnent.service';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastComponentComponent } from "../../../shared/components/errors/toast-component/toast-component.component";
 import { PatientsService } from '../../../patients/service/patients-service.service';
-import { DataPatient } from '../../../patients/interfaces/patients-get.interface';
+import { SelectPatientsDto } from '../../interfaces/select-patients.interface';
 import { ServiceDoctor } from '../../../doctors/service/service-doctor.service';
 import { GetDoctorsSelectDto } from '../../../doctors/interfaces/medical-records/select-doctors.interface';
 import { Category, CreateIntermentDto } from '../../interfaces/create-interment.interface';
@@ -38,6 +38,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-interment-app',
   imports: [
     RouterLink,
@@ -64,8 +65,6 @@ export default class IntermentAppComponent {
 
   filterStatus = this.serviceInterment.filterStatus
 
-  intermentArraySignal = signal<GetInterments['data']>([])
-
   totalPages = signal<number>(0)
   currentPage = signal<number>(1)
 
@@ -73,13 +72,14 @@ export default class IntermentAppComponent {
     return Array.from({ length: this.totalPages() }, (_, index) => index + 1);
   })
 
+  // page/sortedBy/order are the only params the backend actually needs; filter/search
+  // are applied client-side below so they must NOT be part of the resource request
+  // (that would trigger a redundant network fetch on every filter/search change).
   intermentsArray = rxResource({
     request: () => ({
       page: this.page(),
       sortedBy: this.sortedBy(),
       order: this.order(),
-      filter: this.onChangeFilter(),
-      search: this.searchInput(),
     }),
     loader: ({ request }) =>
       this.serviceInterment.getInterments(
@@ -90,7 +90,6 @@ export default class IntermentAppComponent {
         tap((res: GetInterments) => {
           this.totalPages.set(Number(res.totalPages));
           this.currentPage.set(res.page);
-          this.intermentArraySignal.set(request.filter === 'Todos' ? res.data.filter(i => i.patient.last_name.toLocaleLowerCase().includes(request.search.toLocaleLowerCase()) || i.patient.name.toLocaleLowerCase().includes(request.search.toLocaleLowerCase())) : res.data.filter(interment => interment.status === request.filter).filter(i => i.patient.last_name.toLocaleLowerCase().includes(request.search.toLocaleLowerCase()) || i.patient.name.toLocaleLowerCase().includes(request.search.toLocaleLowerCase())));
         }),
         map((res: GetInterments) => res.data),
         catchError((error: HttpErrorResponse) => {
@@ -102,6 +101,21 @@ export default class IntermentAppComponent {
         })
       )
   });
+
+  intermentArraySignal = computed<GetInterments['data']>(() => {
+    const data = this.intermentsArray.value() ?? [];
+    const filter = this.onChangeFilter();
+    const search = this.searchInput().toLocaleLowerCase();
+
+    const byStatus = filter === 'Todos' ? data : data.filter(interment => interment.status === filter);
+
+    if (!search) return byStatus;
+
+    return byStatus.filter(i =>
+      i.patient.last_name.toLocaleLowerCase().includes(search) ||
+      i.patient.name.toLocaleLowerCase().includes(search)
+    );
+  })
 
   onChangeFilter = signal<string>('Todos')
 
@@ -146,13 +160,13 @@ export default class IntermentAppComponent {
   fb = inject(FormBuilder)
   closeModal = signal<boolean>(false)
   toastStatusCode = signal<{ message: string, codeStatus: number }>({ message: '', codeStatus: 0 })
-  patients = signal<DataPatient[] | null>(null)
+  patients = signal<SelectPatientsDto[] | null>(null)
   doctors = signal<GetDoctorsSelectDto[] | null>(null)
 
   constructor() {
-    this.servicePatients.getPatientsWithoutCache().subscribe({
+    this.servicePatients.getPatientsWithSelect().subscribe({
       next: (res) => {
-        this.patients.set(res.data)
+        this.patients.set(res)
       }
     })
 
@@ -197,7 +211,7 @@ export default class IntermentAppComponent {
           this.myForm.get('code')?.setValue(this.generateIntermentCode());
           this.closeModal.set(false);
           setTimeout(() => this.toastStatusCode.set({ message: '', codeStatus: 0 }), 2000);
-          setTimeout(() => location.reload(), 1800);
+          this.intermentsArray.reload();
         },
         error: ({ message, status }) => {
           this.toastStatusCode.set({ message, codeStatus: status });

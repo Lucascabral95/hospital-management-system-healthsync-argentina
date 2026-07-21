@@ -1,5 +1,14 @@
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesktopHeaderComponent } from './desktop-header.component';
+import { NotificationBellComponent } from '../../../../notifications/components/notification-bell/notification-bell.component';
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'notification-bell',
+  template: '',
+})
+class NotificationBellStubComponent { }
 
 describe('DesktopHeaderComponent', () => {
   let component: DesktopHeaderComponent;
@@ -8,7 +17,12 @@ describe('DesktopHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DesktopHeaderComponent],
-    }).compileComponents();
+    })
+      .overrideComponent(DesktopHeaderComponent, {
+        remove: { imports: [NotificationBellComponent] },
+        add: { imports: [NotificationBellStubComponent] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(DesktopHeaderComponent);
     component = fixture.componentInstance;

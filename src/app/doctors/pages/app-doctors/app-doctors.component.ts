@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TableDoctorsComponent } from "../../components/table-doctors/table-doctors.component";
 import { ServiceDoctor } from '../../service/service-doctor.service';
@@ -12,6 +12,7 @@ import ErrorRequestComponentComponent from "../../../shared/components/errors/er
 import { RouterLink } from '@angular/router';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-doctors',
   templateUrl: './app-doctors.component.html',
   imports: [ReactiveFormsModule, TableDoctorsComponent, ErrorRequestComponentComponent],

@@ -1,6 +1,7 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ui-sheet-modal',
   standalone: true,
   templateUrl: './sheet-modal.component.html',

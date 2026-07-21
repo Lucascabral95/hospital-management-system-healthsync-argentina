@@ -118,7 +118,9 @@ export class ServiceIntermnentService {
   }
 
   createInterment(createIntermentDto: CreateIntermentDto) {
-    return this.http.post<CreateIntermentDto>(`${URL}/interment`, createIntermentDto)
+    return this.http.post<CreateIntermentDto>(`${URL}/interment`, createIntermentDto).pipe(
+      tap(() => this.clearGetInterments()),
+    )
   }
 
   // ----- add diagnosis ----

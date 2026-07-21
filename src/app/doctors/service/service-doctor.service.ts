@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable, tap } from 'rxjs';
+import { SKIP_ERROR_NOTIFICATION } from '../../shared/interceptors/error.interceptor';
 import { Doctors } from '../interfaces/doctors.interface';
 import { DoctorDetail } from '../interfaces/doctor-detail.interface';
 import { PatchDoctor } from '../interfaces/doctor-update.interface';
@@ -11,6 +12,7 @@ import { CreateDiagnosisDto, ResponseCreateDiagnosis } from '../interfaces/medic
 import { GetDoctorsSelectDto } from '../interfaces/medical-records/select-doctors.interface';
 import { GetDoctorAuthDto } from '../interfaces/get-doctor-auth.interface';
 import { CreateProfileDoctorDto, ResponseCreateProfileDoctorDto } from '../interfaces/create-profile-doctor/create-profile-doctor.interface';
+import { CreateAvailabilityDto, DoctorAvailabilityDto } from '../interfaces/doctor-availability.interface';
 
 const URL = environment.url_project
 
@@ -45,6 +47,10 @@ export class ServiceDoctor {
     );
   }
 
+  onClearDoctorsCache() {
+    this.cacheDoctors.clear()
+  }
+
   // ----
   private cacheDoctorDetail = new Map<string, DoctorDetail>()
 
@@ -63,7 +69,12 @@ export class ServiceDoctor {
   }
 
   updateDoctorById(id: number, doctor: PatchDoctor): Observable<PatchDoctor> {
-    return this.http.patch<PatchDoctor>(`${URL}/auth/${+id}`, doctor)
+    return this.http.patch<PatchDoctor>(`${URL}/auth/${+id}`, doctor).pipe(
+      tap(() => {
+        this.cacheDoctors.clear()
+        this.cacheDoctorDetail.delete(id.toString())
+      }),
+    )
   }
 
   // --- find patients of a doctor ----
@@ -131,7 +142,22 @@ export class ServiceDoctor {
   createProfileDoctor(createProfileDoctor: CreateProfileDoctorDto) {
     return this.http.post<ResponseCreateProfileDoctorDto>(`${URL}/doctors`, {
       ...createProfileDoctor
-    })
+    }, { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) }).pipe(
+      tap(() => this.cacheDoctors.clear()),
+    )
+  }
+
+  /// availability (agenda)
+  getAvailability(doctorId: number): Observable<DoctorAvailabilityDto[]> {
+    return this.http.get<DoctorAvailabilityDto[]>(`${URL}/doctors/${+doctorId}/availability`);
+  }
+
+  addAvailability(doctorId: number, dto: CreateAvailabilityDto): Observable<DoctorAvailabilityDto> {
+    return this.http.post<DoctorAvailabilityDto>(`${URL}/doctors/${+doctorId}/availability`, dto);
+  }
+
+  removeAvailability(doctorId: number, availabilityId: number): Observable<unknown> {
+    return this.http.delete(`${URL}/doctors/${+doctorId}/availability/${+availabilityId}`);
   }
 
 }

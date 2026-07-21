@@ -43,7 +43,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (patient of doctors() ?? []; track $index) {
+        @for (patient of doctors() ?? []; track patient.id) {
         <tr class="hover:bg-neutral-soft">
           <th>
             <a
@@ -115,7 +115,7 @@
   </div>
 
   <div class="mt-4 sm:hidden space-y-3">
-    @for (patient of doctors() ?? []; track $index) {
+    @for (patient of doctors() ?? []; track patient.id) {
     <div class="bg-base-100 border border-line rounded-box p-4">
       <div class="flex justify-between items-start gap-2">
         <a
@@ -174,13 +174,17 @@
   }
   <!-- --- -->
   @if (openModalCreate()) {
-  <modal-create-doctor (close)="openModalCreate.set($event)" />
+  <modal-create-doctor
+    (close)="openModalCreate.set($event)"
+    (doctorRegistered)="doctorsChanged.emit()"
+  />
   }
   <!--  modal create profile doctor --- -->
   @if ( openModalCreateProfileDoctor() ) {
   <modal-create-profile-doctor-component
     [doctorID]="idDoctorForCreateProfile()"
     (close)="openModalCreateProfileDoctor.set($event)"
+    (profileCreated)="doctorsChanged.emit()"
   />
   }
 </section>

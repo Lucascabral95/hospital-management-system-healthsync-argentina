@@ -1,7 +1,16 @@
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { provideRouter } from '@angular/router';
 import { MobileHeaderComponent } from './mobile-header.component';
+import { NotificationBellComponent } from '../../../../notifications/components/notification-bell/notification-bell.component';
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'notification-bell',
+  template: '',
+})
+class NotificationBellStubComponent { }
 
 describe('MobileHeaderComponent', () => {
   let component: MobileHeaderComponent;
@@ -12,7 +21,12 @@ describe('MobileHeaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MobileHeaderComponent],
       providers: [provideRouter([])],
-    }).compileComponents();
+    })
+      .overrideComponent(MobileHeaderComponent, {
+        remove: { imports: [NotificationBellComponent] },
+        add: { imports: [NotificationBellStubComponent] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(MobileHeaderComponent);
     component = fixture.componentInstance;

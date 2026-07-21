@@ -1,4 +1,4 @@
-import { Component, inject, ResourceRef, signal } from '@angular/core';
+import { Component, inject, ResourceRef, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MenuOptions } from '../../../shared/interfaces/menu.interface';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ServiceAdminService } from '../../service/service-admin.service';
@@ -9,6 +9,7 @@ import ServiceAuth from '../../../auth/service/auth.service';
 import { JWTPayload } from '../../interfaces/jwt-payload.interface';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-app-admin',
   imports: [RouterOutlet, RouterLinkActive, RouterLink],
   templateUrl: './app-admin.component.html',

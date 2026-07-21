@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { map, tap, catchError, throwError } from 'rxjs';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { PatientsService } from '../../service/patients-service.service';
@@ -11,6 +11,7 @@ import ErrorRequestComponentComponent from "../../../shared/components/errors/er
 import { ModalCreatePatientsComponentComponent } from "../../components/modal-create-patients/modal-create-patients-component/modal-create-patients-component.component";
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-app-patients',
   imports: [TablePatientsComponent, ErrorRequestComponentComponent, ModalCreatePatientsComponentComponent],
   templateUrl: './app-patients.component.html',
@@ -27,7 +28,6 @@ export default class AppPatientsComponent {
   adminMode = signal<boolean>((this.route.snapshot?.data?.['adminMode'] as boolean) ?? false);
 
   errorsPatients = signal<ExceptionError>({ status: 0, message: '' });
-  quantityPages = toSignal(this.patientsList.getPatients().pipe(map((res: GetPatients) => res.totalPages)));
   columnsPatients = signal(this.patientsList.patients);
   patients = signal<GetPatients | null>(null);
 
@@ -45,6 +45,8 @@ export default class AppPatientsComponent {
       })
     )
   });
+
+  quantityPages = computed(() => this.patients()?.totalPages ?? 1);
 
   filtered = computed(() => {
     let result = [...(this.patients()?.data ?? [])];

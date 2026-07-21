@@ -1,0 +1,56 @@
+<div class="bg-base-100 border border-line rounded-box p-4 sm:p-6">
+  <h3 class="font-display text-lg font-bold text-base-content mb-4">
+    Disponibilidad semanal
+  </h3>
+
+  @if (loading()) {
+  <span class="loading loading-spinner text-primary"></span>
+  } @else {
+
+  @if (availability().length === 0) {
+  <p class="text-sm text-muted mb-4">Todavía no cargaste horarios de atención.</p>
+  } @else {
+  <ul class="mb-4 space-y-2">
+    @for (block of availability(); track block.id) {
+    <li class="flex items-center justify-between bg-neutral-soft rounded-lg px-3 py-2">
+      <span class="text-sm font-sans text-base-content">
+        {{ dayLabels[block.dayOfWeek] }}: {{ block.startTime }} - {{ block.endTime }}
+      </span>
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs text-error"
+        (click)="removeAvailability(block.id)"
+      >
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </li>
+    }
+  </ul>
+  }
+
+  <form [formGroup]="myForm" (ngSubmit)="addAvailability()" class="flex flex-wrap items-end gap-3">
+    <div class="flex flex-col gap-1">
+      <label for="dayOfWeek" class="text-xs font-sans text-muted">Día</label>
+      <select id="dayOfWeek" formControlName="dayOfWeek" class="select select-sm">
+        @for (day of dayLabels; track day; let i = $index) {
+        <option [value]="i">{{ day }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="startTime" class="text-xs font-sans text-muted">Desde</label>
+      <input type="time" id="startTime" formControlName="startTime" class="input input-sm" />
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="endTime" class="text-xs font-sans text-muted">Hasta</label>
+      <input type="time" id="endTime" formControlName="endTime" class="input input-sm" />
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm" [disabled]="myForm.invalid">
+      Agregar
+    </button>
+  </form>
+  }
+</div>

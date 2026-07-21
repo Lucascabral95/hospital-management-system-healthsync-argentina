@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { SortOrderDoctor } from '../../interfaces/doctors-table.interface';
 import { RouterLink } from '@angular/router';
 import { ModalCrudComponentComponent } from '../modal-patch-doctor-component/modal-patch-doctor-component.component';
@@ -9,6 +9,7 @@ import { UiAvatarComponent } from '../../../shared/components/ui/avatar/avatar.c
 import { UiStatusBadgeComponent } from '../../../shared/components/ui/status-badge/status-badge.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'table-doctors-component',
   imports: [
     RouterLink,
@@ -43,6 +44,8 @@ export class TableDoctorsComponent {
     const val = (value.target as HTMLInputElement).value
     this.filter.emit(val)
   }
+
+  doctorsChanged = output<void>()
 
   openModalCreate = signal<boolean>(false)
 

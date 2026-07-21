@@ -1,4 +1,4 @@
-import { Component, effect, inject, output, signal } from '@angular/core';
+import { Component, effect, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { PatientsService } from '../../../service/patients-service.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import ServiceAuth from '../../../../auth/service/auth.service';
@@ -12,6 +12,7 @@ import { ServiceDoctor } from '../../../../doctors/service/service-doctor.servic
 import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'modal-create-diagnosis-component',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-diagnosis-component.component.html',
@@ -44,6 +45,7 @@ export class ModalCreateDiagnosisComponentComponent {
   diagnosisCreated = signal<boolean>(false);
 
   close = output<boolean>();
+  diagnosisSaved = output<void>();
 
   constructor() {
     effect(() => {
@@ -76,8 +78,8 @@ export class ModalCreateDiagnosisComponentComponent {
 
       this.servicePatient.addDiagnosisPatient(createDiagnosis).subscribe({
         next: () => {
+          this.diagnosisSaved.emit();
           this.closeModal(false);
-          location.reload();
         },
         error: (err: HttpErrorResponse) => {
           this.diagnosisCreated.set(false);

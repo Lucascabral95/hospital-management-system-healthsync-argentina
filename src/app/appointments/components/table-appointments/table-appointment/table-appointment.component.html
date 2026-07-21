@@ -24,7 +24,7 @@
             </div>
           </td>
           <td class="font-sans text-base-content">{{ appointment?.specialty }}</td>
-          <td class="font-mono text-sm text-base-content">{{ appointment?.scheduledAt | date : "HH:mm:ss" }}</td>
+          <td class="font-mono text-sm text-base-content">{{ appointment?.scheduledAt | date : "dd/MM HH:mm" }}</td>
           <td>
             <ui-status-badge
               [status]="getBadgeStatus(appointment.status)"
@@ -32,19 +32,29 @@
             />
           </td>
           <td>
-            <button
-              (click)="
-                appointment.status === 'PENDING'
-                  ? onUpdateStatusInProgress(appointment.id)
-                  : onUpdateStatusCompleted(appointment.id)
-              "
-              class="btn btn-sm"
-              [class.btn-primary]="appointment.status === 'PENDING'"
-              [class.btn-success]="appointment.status === 'IN_PROGRESS'"
-              [class.hidden]="appointment.status === 'COMPLETED'"
-            >
-              {{ appointment.status === "PENDING" ? "Atender" : "Finalizar" }}
-            </button>
+            <div class="flex items-center gap-1.5">
+              @if (!isFinalStatus(appointment.status)) {
+              <button
+                (click)="
+                  appointment.status === 'IN_PROGRESS'
+                    ? onUpdateStatusCompleted(appointment.id)
+                    : onUpdateStatusInProgress(appointment.id)
+                "
+                class="btn btn-sm"
+                [class.btn-primary]="appointment.status !== 'IN_PROGRESS'"
+                [class.btn-success]="appointment.status === 'IN_PROGRESS'"
+              >
+                {{ appointment.status === "IN_PROGRESS" ? "Finalizar" : "Atender" }}
+              </button>
+              <button
+                (click)="onCancel(appointment.id)"
+                class="btn btn-sm btn-ghost text-error"
+                title="Cancelar turno"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              }
+            </div>
           </td>
         </tr>
       }

@@ -1,0 +1,54 @@
+<div class="flex flex-col items-center gap-4">
+  @if (total() === 0) {
+    <p class="text-sm text-muted py-8 text-center">{{ emptyMessage() }}</p>
+  } @else {
+    <div class="relative w-[180px] h-[180px] shrink-0">
+      <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90">
+        <circle cx="90" cy="90" [attr.r]="radius" fill="none" stroke="var(--color-line)" stroke-width="20" />
+        @for (arc of arcs(); track arc.label; let i = $index) {
+          <circle
+            cx="90"
+            cy="90"
+            [attr.r]="radius"
+            fill="none"
+            [attr.stroke]="arc.color"
+            stroke-width="20"
+            stroke-linecap="round"
+            [attr.stroke-dasharray]="arc.dashArray"
+            [attr.stroke-dashoffset]="arc.dashOffset"
+            class="transition-opacity duration-150 cursor-pointer"
+            [class.opacity-40]="hoveredIndex() !== null && hoveredIndex() !== i"
+            (mouseenter)="onHover(i)"
+            (mouseleave)="onLeave()"
+          >
+            <title>{{ arc.label }}: {{ arc.value }} ({{ arc.percentage }}%)</title>
+          </circle>
+        }
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+        @let h = hovered();
+        @if (h !== null) {
+          <span class="font-display font-bold text-xl text-base-content">{{ h.value }}</span>
+          <span class="text-xs text-muted truncate max-w-full">{{ h.label }}</span>
+        } @else {
+          <span class="font-display font-bold text-xl text-base-content">{{ total() }}</span>
+          <span class="text-xs text-muted">{{ totalLabel() }}</span>
+        }
+      </div>
+    </div>
+
+    <ul class="flex flex-wrap justify-center gap-x-4 gap-y-1.5">
+      @for (arc of arcs(); track arc.label; let i = $index) {
+        <li
+          class="flex items-center gap-1.5 text-xs cursor-pointer"
+          (mouseenter)="onHover(i)"
+          (mouseleave)="onLeave()"
+        >
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background]="arc.color"></span>
+          <span class="text-base-content font-medium">{{ arc.label }}</span>
+          <span class="text-muted">{{ arc.value }}</span>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -2,9 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
 import { JWTPayload } from '../../admin/interfaces/jwt-payload.interface';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { LoginDto, RegisterDto } from '../interfaces';
 import { ServiceDoctor } from '../../doctors/service/service-doctor.service';
+import { SKIP_ERROR_NOTIFICATION } from '../../shared/interceptors/error.interceptor';
 
 const TOKEN_LS_KEY = environment.localStorage;
 const URL = environment.url_project
@@ -63,13 +64,13 @@ export default class ServiceAuth {
   public login(loginDto: LoginDto) {
     return this.http.post<LoginDto>(`${URL}/auth/login`, {
       ...loginDto
-    })
+    }, { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) })
   }
 
   public register(registerDto: RegisterDto) {
     return this.http.post<RegisterDto>(`${URL}/auth`, {
       ...registerDto
-    })
+    }, { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) })
   }
 
 }

@@ -11,7 +11,7 @@
   @if ( doctorOrPatient() === 'patient' ) {
   <div
     [class.hidden]="rolePersonal() === 'ADMIN'"
-    class="w-full flex justify-center items-center mt-4 mb-2"
+    class="w-full flex justify-center items-center mt-4 mb-2 print:hidden"
   >
     <button
       (click)="isOpenModalCreateDiagnosis.set(true)"
@@ -22,7 +22,7 @@
   </div>
   }
 
-  <div class="flex flex-col sm:flex-row justify-between items-center mt-1 mb-4">
+  <div class="flex flex-col sm:flex-row justify-between items-center mt-1 mb-4 print:hidden">
     <label class="input w-full sm:w-2/4 sm:max-w-[520px] sm:min-w-[240px]">
       <svg
         class="h-[1em] opacity-50"
@@ -67,10 +67,10 @@
   <!-- ------- -->
   @if ( doctorOrPatient() === 'patient' ) {
   <!-- ------- -->
-  @for (record of medicalRecordsForPatient(); track $index) {
-  <div class="w-full mb-4 sm:mb-6">
+  @for (record of medicalRecordsForPatient(); track record.id) {
+  <div class="w-full mb-4 sm:mb-6 print:break-inside-avoid">
     <div
-      class="w-full flex flex-col p-4 sm:p-5 rounded-xl border border-base-200 shadow-md bg-base-100 hover:shadow-lg transition-all duration-300"
+      class="w-full flex flex-col p-4 sm:p-5 rounded-xl border border-base-200 shadow-md bg-base-100 hover:shadow-lg transition-all duration-300 print:shadow-none print:border-black/30"
     >
       <div
         class="flex justify-between items-center border-b border-base-200 pb-3 mb-4"
@@ -174,10 +174,10 @@
   <!-- -------- -->
   @if ( doctorOrPatient() === 'doctor' ) {
   <!-- ----- -->
-  @for (record of medicalRecordsForDoctor(); track $index) {
-  <div class="w-full mb-6">
+  @for (record of medicalRecordsForDoctor(); track record.id) {
+  <div class="w-full mb-6 print:break-inside-avoid">
     <div
-      class="w-full flex flex-col p-5 rounded-xl border border-base-200 shadow-md bg-base-100 hover:shadow-lg transition-all duration-300"
+      class="w-full flex flex-col p-5 rounded-xl border border-base-200 shadow-md bg-base-100 hover:shadow-lg transition-all duration-300 print:shadow-none print:border-black/30"
     >
       <div
         class="flex justify-between items-center border-b border-base-200 pb-3 mb-4"
@@ -289,5 +289,6 @@
 @if (isOpenModalCreateDiagnosis()) {
 <modal-create-diagnosis-component
   (close)="isOpenModalCreateDiagnosis.set($event)"
+  (diagnosisSaved)="diagnosisSaved.emit()"
 />
 }

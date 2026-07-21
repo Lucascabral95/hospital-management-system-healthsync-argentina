@@ -1,8 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
 export type BadgeStatus = 'pending' | 'in-progress' | 'completed' | 'danger' | 'neutral';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'ui-status-badge',
   standalone: true,
   templateUrl: './status-badge.component.html',

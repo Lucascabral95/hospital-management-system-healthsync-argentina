@@ -1,10 +1,12 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import ServiceAuth from '../../../../auth/service/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-modal/sheet-modal.component';
+import { ServiceDoctor } from '../../../service/service-doctor.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'modal-create-doctor',
   imports: [ReactiveFormsModule, UiSheetModalComponent],
   templateUrl: './modal-create-doctor.component.html',
@@ -12,6 +14,7 @@ import { UiSheetModalComponent } from '../../../../shared/components/ui/sheet-mo
 export default class ModalCreateDoctorComponent {
   fb = inject(FormBuilder);
   authService = inject(ServiceAuth);
+  doctorService = inject(ServiceDoctor);
 
   myForm = this.fb.group({
     full_name: ['', [Validators.required, Validators.pattern(/^\s*\S+\s+\S+/)]],
@@ -39,8 +42,9 @@ export default class ModalCreateDoctorComponent {
         next: (res: any) => {
           console.log(res);
           this.loadingRequest.set(false)
-          // this.closeModal(false);
-          location.reload();
+          this.doctorService.onClearDoctorsCache();
+          this.doctorRegistered.emit();
+          this.closeModal(false);
         },
         error: (err: HttpErrorResponse) => {
           this.loadingRequest.set(false)
@@ -56,6 +60,7 @@ export default class ModalCreateDoctorComponent {
   }
 
   close = output<boolean>();
+  doctorRegistered = output<void>();
 
   closeModal(value: boolean) {
     this.close.emit(value);

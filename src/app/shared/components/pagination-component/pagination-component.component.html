@@ -1,6 +1,6 @@
 <div class="w-full flex justify-center items-center my-4">
   <div class="join">
-    @for (page of arrayPages(); track $index) {
+    @for (page of arrayPages(); track page) {
     <!-- <a [routerLink]="['/admin/patients']" [queryParams]="{ page: page }"> -->
     <a [routerLink]="[getRoute()]" [queryParams]="{ page: page }">
       <input

@@ -93,7 +93,7 @@
               <option value="" class="option">
                 Seleccioná una especialidad
               </option>
-              @for (specialty of serviceAppoinment.specialties() ?? []; track $index) {
+              @for (specialty of serviceAppoinment.specialties() ?? []; track specialty) {
                 <option value="{{ specialty }}" class="option">
                   {{ specialty }}
                 </option>
@@ -101,14 +101,88 @@
             </select>
           </div>
 
+          @if (specialty()) {
+          <div class="flex flex-col gap-1.5 mb-4">
+            <label for="doctor" class="text-sm font-sans font-medium text-base-content">
+              Doctor/a
+            </label>
+            @if (loadingDoctors()) {
+            <span class="loading loading-spinner loading-sm text-primary"></span>
+            } @else if (doctors().length === 0) {
+            <p class="text-sm text-error">No hay doctores disponibles para esta especialidad.</p>
+            } @else {
+            <select
+              id="doctor"
+              class="select w-full"
+              (change)="onSelectDoctor($any($event.target).value)"
+            >
+              <option value="" class="option">Seleccioná un doctor/a</option>
+              @for (doctor of doctors(); track doctor.id) {
+              <option [value]="doctor.id" class="option">{{ doctor.auth.full_name }}</option>
+              }
+            </select>
+            }
+          </div>
+          }
+
+          @if (selectedDoctorId()) {
+          <div class="flex flex-col gap-1.5 mb-4">
+            <label for="date" class="text-sm font-sans font-medium text-base-content">
+              Fecha
+            </label>
+            <input
+              type="date"
+              id="date"
+              class="input w-full"
+              [min]="minDate"
+              [value]="selectedDate()"
+              (change)="onSelectDate($any($event.target).value)"
+            />
+          </div>
+          }
+
+          @if (selectedDate()) {
+          <div class="flex flex-col gap-1.5 mb-4">
+            <label class="text-sm font-sans font-medium text-base-content">
+              Horario disponible
+            </label>
+            @if (loadingSlots()) {
+            <span class="loading loading-spinner loading-sm text-primary"></span>
+            } @else if (slots().length === 0) {
+            <p class="text-sm text-error">No hay horarios disponibles ese día.</p>
+            } @else {
+            <div class="grid grid-cols-4 gap-2">
+              @for (slot of slots(); track slot) {
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-primary]="selectedSlot() === slot"
+                [class.btn-outline]="selectedSlot() !== slot"
+                (click)="onSelectSlot(slot)"
+              >
+                {{ slotLabel(slot) }}
+              </button>
+              }
+            </div>
+            }
+          </div>
+          }
+
           <button
             type="submit"
             class="btn btn-primary w-full mt-2"
-            [disabled]="myForm.invalid || loading() || dataPatient()?.id === null"
+            [disabled]="!canSubmit() || loading()"
           >
             Solicitar turno
           </button>
         </form>
+
+        @if (referenceCode()) {
+        <div class="mt-4 p-3 rounded-box bg-success/10 text-center">
+          <p class="text-sm text-base-content">Guardá tu código de referencia:</p>
+          <p class="font-mono font-bold text-lg text-success">{{ referenceCode() }}</p>
+        </div>
+        }
 
         <div class="mt-6 text-center">
           <span class="text-sm text-muted">

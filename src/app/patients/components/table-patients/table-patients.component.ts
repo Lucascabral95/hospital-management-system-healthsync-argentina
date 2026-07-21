@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FilterPatient } from '../../interfaces/filter-patient.interface';
 import { PaginationComponentComponent } from "../../../shared/components/pagination-component/pagination-component.component";
 import { RouterLink } from '@angular/router';
@@ -8,6 +8,7 @@ import { UiStatusBadgeComponent } from '../../../shared/components/ui/status-bad
 import { UiFabComponent } from '../../../shared/components/ui/fab/fab.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-table-patients',
   imports: [PaginationComponentComponent, RouterLink, UiAvatarComponent, UiStatusBadgeComponent, UiFabComponent],
   templateUrl: './table-patients.component.html',

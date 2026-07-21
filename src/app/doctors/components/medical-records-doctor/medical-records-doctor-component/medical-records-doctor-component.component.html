@@ -22,6 +22,7 @@
     [doctorOrPatient]="'doctor'"
     (sortedDiagnosis)="sortedDiagnosis.set($event)"
     (inputSearch)="onSearchInput($event)"
+    (diagnosisSaved)="reloadMedicalRecords()"
   />
 
   <!-- ---- -->

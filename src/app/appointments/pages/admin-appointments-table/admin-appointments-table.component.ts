@@ -1,10 +1,11 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import ServiceAppointments from '../../service/appointments-service.service';
 import TableAppointmentComponent from '../../components/table-appointments/table-appointment/table-appointment.component';
 import { UiFilterChipsComponent, FilterChipOption } from '../../../shared/components/ui/filter-chips/filter-chips.component';
 import { environment } from '../../../../environments/environment';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-appointments-table',
   imports: [TableAppointmentComponent, UiFilterChipsComponent],
   templateUrl: './admin-appointments-table.component.html',

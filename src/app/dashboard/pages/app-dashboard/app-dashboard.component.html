@@ -1,13 +1,15 @@
-<div class="flex h-screen bg-base-200">
+<div class="flex h-screen bg-base-200 print:h-auto print:block">
   <sidebar-nav
+    class="print:hidden"
     [items]="navItems()"
     [darkMode]="darkMode()"
     (toggleDarkMode)="toggleDarkMode()"
     (logout)="logout()"
   />
 
-  <div class="flex-1 flex flex-col h-screen overflow-hidden">
+  <div class="flex-1 flex flex-col h-screen overflow-hidden print:h-auto print:overflow-visible print:block">
     <mobile-header
+      class="print:hidden"
       [mode]="headerMode()"
       [title]="headerTitle()"
       [darkMode]="darkMode()"
@@ -16,21 +18,22 @@
     />
 
     <desktop-header
+      class="print:hidden"
       [title]="headerTitle()"
       [role]="role()"
       (openSearch)="isOpenSearch.set(true)"
     />
 
-    <div class="flex-1 overflow-y-auto">
-      <div class="sm:px-6 px-4 py-4 pb-20 md:pb-4">
+    <div class="flex-1 overflow-y-auto print:overflow-visible print:h-auto">
+      <div class="sm:px-6 px-4 py-4 pb-20 md:pb-4 print:p-0">
         <router-outlet />
       </div>
     </div>
 
-    <bottom-tab-bar [items]="navItems()" (logout)="logout()" />
+    <bottom-tab-bar class="print:hidden" [items]="navItems()" (logout)="logout()" />
   </div>
 </div>
 
 @if (isOpenSearch()) {
-  <modal-search-component (searchModal)="isOpenSearch.set($event)" />
+  <modal-search-component class="print:hidden" (searchModal)="isOpenSearch.set($event)" />
 }
