@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, skip } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DoctorForSpecialtyDto, GetAppointmentsDto, Patient } from '../interfaces/get-appointments.interface';
-import { CreateAppointmentDto } from '../interfaces/create-appointment.interface';
+import { CreateAppointmentDto, ResponseCreateAppointmentDto } from '../interfaces/create-appointment.interface';
 import { io } from 'socket.io-client';
 import { PatientsService } from '../../patients/service/patients-service.service';
 import { Specialties } from '../interfaces/specialties.enum';
@@ -45,6 +45,11 @@ export default class ServiceAppointments {
 
     this.socket.on('connect', () => {
       this.socketError.set(null);
+    });
+
+    // El servidor emite 'exception' cuando un mensaje es rechazado (rate limit, validación, auth).
+    this.socket.on('exception', (data: { message?: string }) => {
+      this.socketError.set(data?.message ?? 'No se pudo procesar la solicitud. Intentá más tarde.');
     });
 
     this.socket.on('getAppointments', (data: GetAppointmentsDto[]) => {
@@ -123,7 +128,13 @@ export default class ServiceAppointments {
     this.socket.emit('getAppointments');
   }
 
-  createAppointment(createAppointment: CreateAppointmentDto) {
+  createAppointment(createAppointment: CreateAppointmentDto, onCreated?: (created: ResponseCreateAppointmentDto) => void) {
+    // Con callback, el emit incluye ack: el servidor responde con el turno creado.
+    // Si rechaza el mensaje (rate limit/validación) el ack nunca llega y salta 'exception'.
+    if (onCreated) {
+      this.socket.emit('createAppointment', createAppointment, onCreated);
+      return;
+    }
     this.socket.emit('createAppointment', createAppointment);
   }
 

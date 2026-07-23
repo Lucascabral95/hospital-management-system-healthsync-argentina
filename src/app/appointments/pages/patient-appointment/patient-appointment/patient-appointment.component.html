@@ -38,6 +38,16 @@
         </div>
 
         <form [formGroup]="myForm" (ngSubmit)="onSubmit()">
+          <!-- Honeypot anti-bots: fuera de pantalla (no display:none, algunos bots lo detectan),
+               inalcanzable por teclado y sin autocompletado. Los humanos nunca lo completan. -->
+          <input
+            type="text"
+            formControlName="website"
+            class="absolute -left-[9999px] top-auto h-px w-px overflow-hidden opacity-0"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
           <div class="flex flex-col gap-1.5 mb-2">
             <label for="DNI" class="text-sm font-sans font-medium text-base-content flex items-center gap-1.5">
               <i class="fa-solid fa-id-card text-muted"></i>

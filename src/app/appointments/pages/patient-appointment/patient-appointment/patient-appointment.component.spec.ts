@@ -24,7 +24,11 @@ describe('PatientAppointmentComponent', () => {
 
   const appointmentsServiceMock = {
     specialties: () => ['Clinician'],
-    createAppointment: jasmine.createSpy('createAppointment').and.returnValue(of(void 0)),
+    // Simula el ack del socket: invoca el callback como haría el servidor al crear el turno.
+    createAppointment: jasmine.createSpy('createAppointment')
+      .and.callFake((_dto: unknown, onCreated?: (created: unknown) => void) => {
+        onCreated?.({ id: 99 });
+      }),
     getDoctorsBySpecialty: jasmine.createSpy('getDoctorsBySpecialty').and.returnValue(of(mockDoctors)),
     getAvailableSlots: jasmine.createSpy('getAvailableSlots').and.returnValue(of(mockSlots)),
   };
@@ -32,6 +36,9 @@ describe('PatientAppointmentComponent', () => {
   beforeEach(async () => {
     patientsServiceMock.getDataPatientForAppointment.calls.reset();
     appointmentsServiceMock.createAppointment.calls.reset();
+    appointmentsServiceMock.createAppointment.and.callFake((_dto: unknown, onCreated?: (created: unknown) => void) => {
+      onCreated?.({ id: 99 });
+    });
     appointmentsServiceMock.getDoctorsBySpecialty.calls.reset();
     appointmentsServiceMock.getAvailableSlots.calls.reset();
 
@@ -61,7 +68,7 @@ describe('PatientAppointmentComponent', () => {
     tick(300);
     fixture.detectChanges();
 
-    component.myForm.setValue({ specialty: 'Clinician' });
+    component.myForm.setValue({ specialty: 'Clinician', website: '' });
     fixture.detectChanges();
     tick();
     fixture.detectChanges();
@@ -76,7 +83,7 @@ describe('PatientAppointmentComponent', () => {
     tick(300);
     fixture.detectChanges();
 
-    component.myForm.setValue({ specialty: 'Clinician' });
+    component.myForm.setValue({ specialty: 'Clinician', website: '' });
     tick();
     fixture.detectChanges();
 
@@ -100,7 +107,7 @@ describe('PatientAppointmentComponent', () => {
     tick(300);
     fixture.detectChanges();
 
-    component.myForm.setValue({ specialty: 'Clinician' });
+    component.myForm.setValue({ specialty: 'Clinician', website: '' });
     tick();
     fixture.detectChanges();
 
@@ -119,15 +126,89 @@ describe('PatientAppointmentComponent', () => {
 
     expect(appointmentsServiceMock.createAppointment).toHaveBeenCalledWith(
       jasmine.objectContaining({ patientsId: 1, doctorId: 7, scheduledAt: mockSlots[0] }),
+      jasmine.any(Function),
     );
+    // El mock invoca el ack: se muestra éxito y el código de referencia
     expect(component.referenceCode()).toBeTruthy();
+    expect(component.toastStatusCode().message).toBe('Turno solicitado con exito');
 
     // Avanzar el timeout interno (2500ms) para resetear señales/form
     tick(2500);
     fixture.detectChanges();
 
     expect(component.dni()).toBe('');
-    expect(component.myForm.value).toEqual({ specialty: null });
+    expect(component.myForm.value).toEqual({ specialty: null, website: null });
+    flush();
+  }));
+
+  it('should show an error toast when the server never acknowledges the create (rate limit/rejection)', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(300);
+    fixture.detectChanges();
+
+    component.dni.set('123');
+    fixture.detectChanges();
+    tick(300);
+    fixture.detectChanges();
+
+    component.myForm.setValue({ specialty: 'Clinician', website: '' });
+    tick();
+    fixture.detectChanges();
+
+    component.onSelectDoctor('7');
+    component.onSelectDate('2099-01-05');
+    tick();
+    fixture.detectChanges();
+
+    component.onSelectSlot(mockSlots[0]);
+    fixture.detectChanges();
+
+    expect(component.canSubmit()).toBeTrue();
+
+    // El servidor rechaza el mensaje: el ack nunca se invoca.
+    appointmentsServiceMock.createAppointment.and.callFake(() => {});
+
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(component.referenceCode()).toBeNull();
+
+    tick(2500);
+    fixture.detectChanges();
+
+    expect(component.toastStatusCode().message).toBe('No se pudo solicitar el turno. Intentá más tarde.');
+    flush();
+  }));
+
+  it('should not emit anything (but fake success) when the honeypot field is filled', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(300);
+    fixture.detectChanges();
+
+    component.dni.set('123');
+    tick(300);
+    fixture.detectChanges();
+
+    // Un bot completaría también el campo invisible "website".
+    component.myForm.setValue({ specialty: 'Clinician', website: 'http://spam-bot' });
+    tick();
+    fixture.detectChanges();
+
+    component.onSelectDoctor('7');
+    component.onSelectDate('2099-01-05');
+    tick();
+    fixture.detectChanges();
+
+    component.onSelectSlot(mockSlots[0]);
+    fixture.detectChanges();
+
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(appointmentsServiceMock.createAppointment).not.toHaveBeenCalled();
+    expect(component.toastStatusCode().message).toBe('Turno solicitado con exito');
+
+    tick(2500);
     flush();
   }));
 
@@ -140,7 +221,7 @@ describe('PatientAppointmentComponent', () => {
     tick(300);
     fixture.detectChanges();
 
-    component.myForm.setValue({ specialty: 'Clinician' });
+    component.myForm.setValue({ specialty: 'Clinician', website: '' });
     tick();
     fixture.detectChanges();
 

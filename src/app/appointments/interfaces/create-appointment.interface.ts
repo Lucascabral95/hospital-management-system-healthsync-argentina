@@ -1,13 +1,12 @@
 import { Specialties } from "./specialties.enum";
 
-export type AppointmentStatus = 'SCHEDULED' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
-
+// No incluye `status`: el backend siempre crea el turno como PENDING — el cliente
+// nunca puede elegirlo (el DTO del gateway lo rechaza con forbidNonWhitelisted).
 export interface CreateAppointmentDto {
   patientsId: number;
   doctorId?: number;
 
   specialty?: Specialties;
-  status?: AppointmentStatus;
   scheduledAt?: Date | string;
 }
 

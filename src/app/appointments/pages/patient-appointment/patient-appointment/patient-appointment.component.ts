@@ -37,6 +37,8 @@ export default class PatientAppointmentComponent {
 
   myForm = this.fb.group({
     specialty: ['', [Validators.required]],
+    // Honeypot anti-bots: campo invisible en el template que sólo completaría un bot.
+    website: [''],
   })
 
   specialty = toSignal(this.myForm.get('specialty')!.valueChanges, { initialValue: '' });
@@ -164,6 +166,17 @@ export default class PatientAppointmentComponent {
     this.toastStatusCode.set({ message: '', codeStatus: 0 });
     const timeout = 2500
 
+    // Honeypot: si el campo invisible tiene valor, es un bot — fingimos éxito y no emitimos nada.
+    if (this.myForm.value.website) {
+      this.toastStatusCode.set({ message: 'Turno solicitado con exito', codeStatus: 200 });
+      setTimeout(() => {
+        this.loading.set(false);
+        this.dni.set('');
+        this.myForm.reset();
+      }, timeout);
+      return;
+    }
+
     if (this.canSubmit()) {
       const createAppointment: CreateAppointmentDto = {
         patientsId: Number(this.dataPatient()!.id),
@@ -172,11 +185,19 @@ export default class PatientAppointmentComponent {
         scheduledAt: this.selectedSlot()!,
       }
 
-      this.serviceAppoinment.createAppointment(createAppointment)
-      this.referenceCode.set(this.generateReferenceCode());
-      this.toastStatusCode.set({ message: 'Turno solicitado con exito', codeStatus: 200 });
+      // Confirmación real vía ack del socket: si el servidor rechaza el create
+      // (rate limit/validación), el ack nunca llega y mostramos error.
+      let acknowledged = false;
+      this.serviceAppoinment.createAppointment(createAppointment, () => {
+        acknowledged = true;
+        this.referenceCode.set(this.generateReferenceCode());
+        this.toastStatusCode.set({ message: 'Turno solicitado con exito', codeStatus: 200 });
+      });
 
       setTimeout(() => {
+        if (!acknowledged) {
+          this.toastStatusCode.set({ message: 'No se pudo solicitar el turno. Intentá más tarde.', codeStatus: 500 });
+        }
         this.loading.set(false);
         this.dni.set('');
         this.myForm.reset();
