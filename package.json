@@ -20,7 +20,7 @@
     "@angular/forms": "^19.2.0",
     "@angular/platform-browser": "^19.2.0",
     "@angular/platform-browser-dynamic": "^19.2.0",
-    "@angular/router": "^19.2.0",
+    "@angular/router": "^22.0.8",
     "@tailwindcss/postcss": "^4.1.7",
     "daisyui": "^5.0.38",
     "postcss": "^8.5.3",
